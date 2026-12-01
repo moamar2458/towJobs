@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>יומן גרירות</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Heebo:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow work column like a phone clipboard; amber "safety" accent on asphalt neutrals */
+:root{
+  --bg:#f3f2ee; --card:#ffffff; --fg:#1d1f22; --muted:#686c73; --line:#dcdad3;
+  --accent:#f2b705; --accent-ink:#1d1f22; --asphalt:#2b2e33; --asphalt-fg:#f6f4ee;
+  --good:#1f7a4d; --bad:#b3261e; --chip:#f7f1dc; --rec:#d93025;
+  --display:"Rubik","Heebo",system-ui,sans-serif; --body:"Heebo",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17191c; --card:#22252a; --fg:#eceae4; --muted:#a3a7ae; --line:#363a41;
+  --accent:#f5c02a; --accent-ink:#17191c; --asphalt:#0f1113; --asphalt-fg:#f6f4ee;
+  --good:#5cc48f; --bad:#ff8a80; --chip:#33301f; --rec:#ff5a4e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17191c; --card:#22252a; --fg:#eceae4; --muted:#a3a7ae; --line:#363a41;
+  --accent:#f5c02a; --accent-ink:#17191c; --asphalt:#0f1113; --asphalt-fg:#f6f4ee;
+  --good:#5cc48f; --bad:#ff8a80; --chip:#33301f; --rec:#ff5a4e; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;direction:rtl}
+.wrap{max-width:560px;margin:0 auto;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:relative;background:var(--asphalt);color:var(--asphalt-fg);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:0;
+  background-image:repeating-linear-gradient(-45deg,var(--accent) 0 14px,var(--asphalt) 14px 28px);background-size:100% 8px;background-repeat:no-repeat;background-position:bottom}
+header.top .in{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bsd{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font:500 .8rem var(--display);color:#c9c6bd;margin-bottom:4px}
+h1{font-family:var(--display);font-weight:800;font-size:1.6rem;margin:0;text-wrap:balance}
+.sub{color:#c9c6bd;font-size:.85rem;margin:0}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.gear{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:calc(max(6px,env(safe-area-inset-left,0px)) + 8px);transform:rotate(44deg);background:none;border:0;color:var(--asphalt-fg);cursor:pointer;padding:6px;border-radius:10px;display:grid;place-items:center}
+.gear:hover{color:var(--accent)}
+.bar{display:flex;align-items:center;gap:12px;margin-top:16px}
+.bar b{font:700 1.15rem var(--display)}
+.back{font:600 .95rem var(--display);background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:8px 12px;cursor:pointer}
+.menu{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mi{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--fg);text-align:right;cursor:pointer;font:inherit}
+.mi:last-child{border-bottom:0}
+.mi b{font:700 1.05rem var(--display);display:block}
+.mi small{color:var(--muted);font-size:.85rem}
+.mi i{font-style:normal;font-size:1.6rem;color:var(--muted)}
+.mi:hover{background:var(--bg)}
+
+/* voice mode buttons */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{display:grid;gap:2px;justify-items:center;text-align:center;padding:14px 8px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--fg);cursor:pointer;font:inherit}
+.mode.full{background:var(--accent);color:var(--accent-ink)}
+.mode b{font:800 1.05rem var(--display)}
+.mode small{font-size:.78rem;opacity:.8}
+.mode svg{width:30px;height:30px}
+
+section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
+.sec-label{font:700 .75rem var(--display);letter-spacing:.06em;color:var(--muted);margin:6px 0 -4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.row{grid-template-columns:1fr}}
+label{display:grid;gap:4px;font-weight:500;font-size:.9rem;min-width:0}
+input,select{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);width:100%;min-width:0}
+input.plate{font-family:var(--display);font-weight:700;letter-spacing:.08em;text-align:center;background:#ffd400;color:#111;border:2px solid #111}
+input.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.types input{position:absolute;opacity:0;pointer-events:none}
+.types label{text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 6px;cursor:pointer;background:var(--bg);font-weight:600}
+.types label:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.types label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.types small{display:block;font-weight:400;font-size:.75rem;opacity:.8}
+
+.route{display:grid;gap:10px}
+.maps{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:700 .95rem var(--display);border-radius:10px;padding:11px 14px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.acc{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);width:100%;font-size:1.05rem;padding:14px}
+.note{font-size:.8rem;color:var(--muted);margin:0}
+.note.bad{color:var(--bad)}
+.note.ok{color:var(--good)}
+#map{height:230px;border-radius:12px;border:1px solid var(--line);overflow:hidden;direction:ltr;background:var(--bg)}
+
+.total{background:var(--asphalt);color:var(--asphalt-fg);border-radius:14px;padding:16px;display:grid;gap:8px;font-variant-numeric:tabular-nums}
+.total .line{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;color:#d4d1c8}
+.total .big{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed #5a5e66;padding-top:10px;margin-top:2px}
+.total .big b{font:800 2rem var(--display);color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--good);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;z-index:60}
+
+.jobs{display:grid;gap:10px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.job .h{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.job .p{font-family:var(--display);font-weight:700;background:#ffd400;color:#111;border:1.5px solid #111;border-radius:6px;padding:0 8px;letter-spacing:.06em;font-size:.85rem}
+.job .r{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.chip{background:var(--chip);border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:600}
+.sum{display:flex;justify-content:space-between;font:700 1rem var(--display);padding:4px 2px}
+.del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.8rem;padding:2px 4px}
+.ex{font-size:.75rem;color:var(--muted)}
+
+/* slider */
+.slider{display:grid;gap:8px}
+.slider .val{font:800 2rem var(--display);text-align:center;font-variant-numeric:tabular-nums}
+input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:none;border:0}
+.ticks{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);direction:ltr}
+
+/* voice overlay */
+.ov{position:fixed;inset:0;z-index:50;background:var(--asphalt);color:var(--asphalt-fg);display:flex;flex-direction:column;
+  padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.ov .top2{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ov .x{background:none;border:1px solid #555a62;color:var(--asphalt-fg);border-radius:10px;padding:8px 12px;font:600 .9rem var(--display);cursor:pointer}
+.ov .mid{flex:1;display:grid;align-content:center;justify-items:center;gap:18px;text-align:center;max-width:520px;margin:0 auto;width:100%}
+.ov .step{font:600 .85rem var(--display);color:#c9c6bd;font-variant-numeric:tabular-nums}
+.ov .q{font:800 2rem var(--display);text-wrap:balance;margin:0}
+.ov .hint{color:#c9c6bd;font-size:.9rem;margin:0}
+.ov .heard{min-height:3.2em;font-size:1.25rem;font-weight:500;color:#fff;overflow-wrap:anywhere}
+.ov .heard.dim{color:#8c9098}
+.mic{width:110px;height:110px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;cursor:pointer;position:relative}
+.mic svg{width:46px;height:46px}
+.mic.on{background:var(--rec);color:#fff}
+.mic.on::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:3px solid var(--rec);animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mic.on::after{animation:none}input.flash{animation:none}}
+.timer{height:6px;width:180px;border-radius:3px;background:#444950;overflow:hidden}
+.timer i{display:block;height:100%;width:0;background:var(--accent)}
+.ov .msg{color:#ffb4ab;font-size:.9rem;margin:0;max-width:34ch}
+.ov .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ov .acts .btn{background:#3a3e45;color:var(--asphalt-fg);border-color:#555a62}
+.ov .acts .btn.acc{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:#555a62}
+.dots i.done{background:var(--accent)}
+.dots i.now{background:#fff}
+.say{background:#3a3e45;border-radius:12px;padding:12px 14px;font-size:.9rem;color:#d4d1c8;text-align:right;line-height:1.7}
+.say b{color:var(--accent);font-weight:700}
+</style>
+
+</head>
+<body>
+<header class="top"><div class="bsd">בס״ד</div><div class="in">
+  <div><h1>יומן גרירות</h1><p class="sub">דוגמה · גרסה 0.8</p></div>
+  <button class="gear" id="gear" aria-label="הגדרות"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div></header>
+
+<div class="wrap">
+  <div class="bar" id="bar" hidden><button class="back" id="back">→ <span id="backTxt">חזרה</span></button><b id="barTitle"></b></div>
+  <div style="height:18px"></div>
+
+  <!-- SETTINGS MENU -->
+  <div id="v-menu" hidden>
+    <div class="menu">
+      <button class="mi" data-go="list"><span><b>היסטוריה</b><small>כל הגרירות שנשמרו והסכום הכולל</small></span><i>‹</i></button>
+      <button class="mi" data-go="set"><span><b>מחירון</b><small>מחיר קבוע, ק״מ כלולים ומחיר לכל ק״מ נוסף</small></span><i>‹</i></button>
+      <button class="mi" data-go="voice"><span><b>הקלטה קולית</b><small>כמה שניות שקט עד שעוברים הלאה</small></span><i>‹</i></button>
+    </div>
+  </div>
+
+  <!-- NEW JOB -->
+  <div id="v-new" style="display:grid;gap:14px">
+    <div class="modes">
+      <button class="mode full" id="goFull">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <b>אוטומטי מלא</b><small>אומרים הכל בבת אחת</small>
+      </button>
+      <button class="mode" id="goHalf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h10M4 18h10"/><path d="M17 9l3 3-3 3"/></svg>
+        <b>חצי אוטומטי</b><small>שאלה אחת בכל עמוד</small>
+      </button>
+    </div>
+
+    <form id="f" style="display:contents">
+    <section class="card">
+      <p class="sec-label">פרטי הרכב</p>
+      <div class="row">
+        <label>תאריך<input type="date" id="date"></label>
+        <label>מספר רכב<input id="plate" class="plate" inputmode="numeric" placeholder="12-345-67"></label>
+      </div>
+      <label>דגם רכב<input id="model" placeholder="למשל: יונדאי i20"></label>
+      <p class="sec-label">סוג גרירה</p>
+      <div class="types">
+        <label><input type="radio" name="type" value="רגילה" id="ty1" checked><span>רגילה</span></label>
+        <label><input type="radio" name="type" value="תאונה" id="ty2"><span>אחרי תאונה</span></label>
+        <label><input type="radio" name="type" value="חילוץ" id="ty3"><span>חילוץ<small>רכב התהפך / תקוע</small></span></label>
+      </div>
+    </section>
+
+    <section class="card route">
+      <p class="sec-label">מסלול</p>
+      <label>מאיפה לוקחים<input id="from" placeholder="כתובת איסוף"></label>
+      <label>לאן מביאים<input id="to" placeholder="כתובת יעד"></label>
+      <div class="maps">
+        <button type="button" class="btn acc" id="calcRoute">חשב מסלול וק״מ</button>
+        <a class="btn" id="gmap" href="https://www.google.com/maps" target="_blank" rel="noopener">פתח בגוגל מפות ↗</a>
+      </div>
+      <p class="note" id="routeMsg">הקלד שתי כתובות ולחץ ״חשב מסלול״. הק״מ והמפה יתמלאו לבד.</p>
+      <div id="map" hidden></div>
+      <label><span id="distLabel">סה״כ ק״מ</span><input type="number" id="dist" min="0" step="0.1" inputmode="decimal"></label>
+    </section>
+    </form>
+
+    <div class="total" aria-live="polite">
+      <div class="line"><span id="l-base">מחיר בסיס</span><span id="v-base"></span></div>
+      <div class="line"><span id="l-extra">תוספת</span><span id="v-extra"></span></div>
+      <div class="big"><span>סה״כ לגרירה</span><b id="v-total"></b></div>
+    </div>
+    <button class="btn primary" id="save">שמור גרירה</button>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="v-list" hidden>
+    <div class="sum"><span id="cnt"></span><span id="sumAll"></span></div>
+    <div class="jobs" id="jobs"></div>
+  </div>
+
+  <!-- PRICE LIST -->
+  <div id="v-set" hidden>
+    <section class="card">
+      <p class="sec-label">מחירון · הכל ניתן לשינוי</p>
+      <label>יחידת מרחק
+        <select id="s-unit"><option value="km">קילומטר</option><option value="mi">מייל</option></select>
+      </label>
+      <div class="row">
+        <label>מחיר קבוע (₪)<input type="number" id="s-base" min="0" inputmode="decimal"></label>
+        <label><span id="s-incl-l">כלול במחיר (ק״מ)</span><input type="number" id="s-incl" min="0" inputmode="decimal"></label>
+      </div>
+      <label><span id="s-extra-l">מחיר לכל ק״מ נוסף (₪)</span><input type="number" id="s-extra" min="0" step="0.5" inputmode="decimal"></label>
+    </section>
+  </div>
+
+  <!-- VOICE SETTINGS -->
+  <div id="v-voice" hidden>
+    <section class="card slider">
+      <p class="sec-label">שקט עד שעוברים הלאה</p>
+      <div class="val"><span id="silVal">3</span> שניות</div>
+      <input type="range" id="s-sil" min="1" max="10" step="0.5" aria-label="שניות שקט">
+      <div class="ticks"><span>1</span><span>3</span><span>5</span><span>7</span><span>10</span></div>
+      <p class="note">כשאתה מפסיק לדבר למשך הזמן הזה, האפליקציה מבינה שסיימת ועוברת לשאלה הבאה (או מסיימת את ההקלטה).</p>
+    </section>
+  </div>
+</div>
+
+<!-- FULL AUTO OVERLAY -->
+<div class="ov" id="ovFull" hidden>
+  <div class="top2"><span class="step">אוטומטי מלא</span><button class="x" id="fullClose">סגור</button></div>
+  <div class="mid">
+    <p class="q">דבר, אני מקשיב</p>
+    <div class="say">למשל: <b>תאריך</b> הראשון ל-12, <b>מספר רכב</b> 62418333, <b>דגם</b> מאזדה 3, <b>סוג</b> גרירה רגילה, <b>יציאה</b> קרני שומרון הברוש 9, <b>לאן</b> אריאל אזור תעשייה</div>
+    <button class="mic" id="fullMic" aria-label="הקלטה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <div class="timer"><i id="fullBar"></i></div>
+    <div class="heard dim" id="fullHeard">…</div>
+    <p class="msg" id="fullMsg" hidden></p>
+    <div class="acts"><button class="btn" id="fullDemo" hidden>נסה עם המשפט לדוגמה</button></div>
+  </div>
+</div>
+
+<!-- HALF AUTO OVERLAY -->
+<div class="ov" id="ovHalf" hidden>
+  <div class="top2"><span class="step" id="halfStep">1 / 6</span><button class="x" id="halfClose">סגור</button></div>
+  <div class="mid">
+    <div class="dots" id="halfDots"></div>
+    <p class="q" id="halfQ">מה התאריך?</p>
+    <p class="hint" id="halfHint"></p>
+    <button class="mic" id="halfMic" aria-label="הקלטה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <div class="timer"><i id="halfBar"></i></div>
+    <div class="heard dim" id="halfHeard">…</div>
+    <p class="msg" id="halfMsg" hidden></p>
+    <div class="acts">
+      <button class="btn" id="halfPrev">→ הקודם</button>
+      <button class="btn" id="halfType" hidden>הקלד במקום</button>
+      <button class="btn" id="halfSkip">דלג ←</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden>נשמר</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=Object.assign({unit:'km',base:300,incl:10,extra:10,silence:3},store.get('tow.settings2',{}));
+const sampleJobs=[
+  {id:1,date:'2026-11-30',plate:'45-678-12',model:'קיה פיקנטו',type:'רגילה',from:'קרני שומרון',to:'כפר סבא, התעשייה',dist:24,total:440,ex:true},
+  {id:2,date:'2026-12-01',plate:'31-220-87',model:'טויוטה קורולה',type:'חילוץ',from:'כביש 55, צומת נבי ימין',to:'פתח תקווה, סגולה',dist:31,total:510,ex:true}];
+let jobs=store.get('tow.jobs',sampleJobs);
+const money=n=>'₪'+(Math.round(n*100)/100).toLocaleString('he-IL');
+const uName=()=>S.unit==='km'?'ק״מ':'מייל';
+const saveS=()=>store.set('tow.settings2',S);
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,1800)}
+function flash(id){const e=$(id);e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}
+
+/* ---------- price ---------- */
+function calc(d){d=+d||0;const over=Math.max(0,d-S.incl);return{over,extra:over*S.extra,total:S.base+over*S.extra}}
+function render(){
+  const c=calc($('dist').value);
+  $('l-base').textContent=`מחיר קבוע (עד ${S.incl} ${uName()})`;
+  $('v-base').textContent=money(S.base);
+  $('l-extra').textContent=`תוספת: ${+c.over.toFixed(1)} ${uName()} × ${money(S.extra)}`;
+  $('v-extra').textContent=money(c.extra);
+  $('v-total').textContent=money(c.total);
+  $('distLabel').textContent=`סה״כ ${uName()}`;
+  const f=$('from').value.trim(),t=$('to').value.trim();
+  $('gmap').href=(f&&t)?'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(f)+'&destination='+encodeURIComponent(t):'https://www.google.com/maps';
+}
+
+/* ---------- Hebrew speech parsing ---------- */
+const ORD={'ראשון':1,'שני':2,'שלישי':3,'רביעי':4,'חמישי':5,'שישי':6,'שביעי':7,'שמיני':8,'תשיעי':9,'עשירי':10};
+const CARD=[['אחת עשרה',11],['אחד עשר',11],['שתים עשרה',12],['שנים עשר',12],['שלוש עשרה',13],['ארבע עשרה',14],['חמש עשרה',15],['שש עשרה',16],['שבע עשרה',17],['שמונה עשרה',18],['תשע עשרה',19],
+  ['עשרים ואחד',21],['עשרים ושתיים',22],['עשרים',20],['שלושים ואחד',31],['שלושים',30],
+  ['אפס',0],['אחת',1],['אחד',1],['שתיים',2],['שתים',2],['שניים',2],['שלוש',3],['שלושה',3],['ארבע',4],['ארבעה',4],['חמש',5],['חמישה',5],['שש',6],['שישה',6],['שבע',7],['שבעה',7],['שמונה',8],['תשע',9],['תשעה',9],['עשר',10],['עשרה',10]];
+const MONTHS={'ינואר':1,'פברואר':2,'מרץ':3,'מרס':3,'אפריל':4,'מאי':5,'יוני':6,'יולי':7,'אוגוסט':8,'ספטמבר':9,'אוקטובר':10,'נובמבר':11,'דצמבר':12};
+function wordsToDigits(t){
+  CARD.sort((a,b)=>b[0].length-a[0].length).forEach(([w,n])=>{t=t.replace(new RegExp('(^|[\\s,\\-])(?:ו|ה)?'+w+'(?=$|[\\s,.\\-])','g'),'$1'+n)});
+  return t;
+}
+const pad=n=>String(n).padStart(2,'0');
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parseDate(t){
+  const now=new Date();
+  if(/היום/.test(t))return iso(now);
+  if(/אתמול/.test(t)){now.setDate(now.getDate()-1);return iso(now)}
+  for(const [w,n] of Object.entries(ORD))t=t.replace(new RegExp('(?:ה|ב)?'+w+'(?![א-ת])','g'),' '+n+' ');
+  for(const [w,n] of Object.entries(MONTHS))t=t.replace(new RegExp('(?:ל|ב)?\\s*-?\\s*'+w,'g'),' / '+n+' ');
+  t=wordsToDigits(t);
+  const m=t.match(/(\d{1,2})\D{0,6}?(?:ל|\/|\.|ב|-)\s*-?\s*(\d{1,2})(?:\D{1,4}(\d{2,4}))?/);
+  if(!m)return null;
+  let d=+m[1],mo=+m[2],y=m[3]?+m[3]:now.getFullYear();if(y<100)y+=2000;
+  if(d<1||d>31||mo<1||mo>12)return null;
+  return y+'-'+pad(mo)+'-'+pad(d);
+}
+function parsePlate(t){
+  const ds=wordsToDigits(t).replace(/\D/g,'');
+  if(ds.length===7)return ds.slice(0,2)+'-'+ds.slice(2,5)+'-'+ds.slice(5);
+  if(ds.length===8)return ds.slice(0,3)+'-'+ds.slice(3,5)+'-'+ds.slice(5);
+  return ds||t.trim();
+}
+function parseType(t){if(/תאונ/.test(t))return'תאונה';if(/חילוץ|חלוץ|התהפך|הפוך|תקוע/.test(t))return'חילוץ';return'רגילה'}
+const clean=t=>t.replace(/^[\s,.:\-]+|[\s,.:\-]+$/g,'').replace(/^(?:היא|הוא|זה)\s+/,'');
+const addr=t=>clean(wordsToDigits(clean(t)));
+
+const KEYS=[['plate',['מספר הרכב','מספר רכב','מספר']],['date',['תאריך']],['model',['דגם']],['type',['סוג הגרירה','סוג גרירה','סוג']],
+  ['from',['נקודת יציאה','יציאה','מאיפה','איסוף','מוצא']],['to',['לאן','יעד','הורדה']]];
+function parseAll(text){
+  const hits=[];
+  KEYS.forEach(([k,ws])=>{for(const w of ws){const i=text.indexOf(w);if(i>=0){hits.push({k,i,len:w.length});break}}});
+  hits.sort((a,b)=>a.i-b.i);
+  const out={};
+  hits.forEach((h,n)=>{out[h.k]=text.slice(h.i+h.len,n+1<hits.length?hits[n+1].i:undefined)});
+  if(out.from!==undefined&&out.to===undefined){ // "יציאה קרני שומרון הברוש 9, לאריאל ..."
+    const m=out.from.match(/^(.*?)(?:,\s*|\s+)(?:עד\s+|אל\s+|ל-?)(\S.*)$/);
+    const m2=out.from.match(/^(.*?),\s*(?:עד\s+|אל\s+|ל-?)(\S.*)$/);
+    const mm=m2||m; if(mm){out.from=mm[1];out.to=mm[2]}
+  }
+  const r={};
+  if(out.date!==undefined){const d=parseDate(out.date);if(d)r.date=d}
+  if(out.plate!==undefined)r.plate=parsePlate(out.plate);
+  if(out.model!==undefined)r.model=clean(out.model);
+  if(out.type!==undefined)r.type=parseType(out.type);
+  if(out.from!==undefined)r.from=addr(out.from);
+  if(out.to!==undefined)r.to=addr(out.to);
+  return r;
+}
+function applyFields(r){
+  if(r.date){$('date').value=r.date;flash('date')}
+  if(r.plate){$('plate').value=r.plate;flash('plate')}
+  if(r.model){$('model').value=r.model;flash('model')}
+  if(r.type){document.querySelector(`input[name=type][value="${r.type}"]`).checked=true}
+  if(r.from){$('from').value=r.from;flash('from')}
+  if(r.to){$('to').value=r.to;flash('to')}
+  render();
+}
+
+/* ---------- microphone ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function listen({onText,onDone,onError,bar}){
+  stopListen(true);
+  if(!SR){onError('הדפדפן הזה לא תומך בהקלטה קולית. נסה ב-Safari או ב-Chrome.');return}
+  const r=new SR();rec=r;r.lang='he-IL';r.continuous=true;r.interimResults=true;
+  let finalT='',lastT='',timer=null,t0=0,raf=0,done=false;
+  const ms=()=>S.silence*1000;
+  const tick=()=>{const p=Math.min(1,(Date.now()-t0)/ms());if(bar)bar.style.width=(p*100)+'%';raf=requestAnimationFrame(tick)};
+  const arm=()=>{clearTimeout(timer);t0=Date.now();timer=setTimeout(finish,ms())};
+  function finish(){if(done)return;done=true;clearTimeout(timer);cancelAnimationFrame(raf);if(bar)bar.style.width='0';try{r.stop()}catch(e){}rec=null;onDone(lastT.trim())}
+  r.onresult=e=>{let interim='';finalT='';for(let i=0;i<e.results.length;i++){const s=e.results[i][0].transcript;if(e.results[i].isFinal)finalT+=s+' ';else interim+=s}
+    lastT=(finalT+interim).replace(/\s+/g,' ');onText(lastT);if(bar)arm()};
+  r.onerror=e=>{if(done)return;done=true;clearTimeout(timer);cancelAnimationFrame(raf);rec=null;
+    onError(e.error==='not-allowed'||e.error==='service-not-allowed'?'אין גישה למיקרופון. בתצוגה בצ׳אט המיקרופון חסום; באתר שלך זה יעבוד אחרי שתאשר מיקרופון.':e.error==='no-speech'?'לא שמעתי כלום. נסה שוב.':'ההקלטה נעצרה ('+e.error+').')};
+  r.onend=()=>{if(!done)finish()};
+  r.stop.cancel=()=>{done=true;clearTimeout(timer);cancelAnimationFrame(raf)};
+  rec._cancel=()=>{done=true;clearTimeout(timer);cancelAnimationFrame(raf);if(bar)bar.style.width='0'};
+  try{r.start();arm();tick()}catch(e){onError('לא הצלחתי להפעיל את המיקרופון.')}
+}
+function stopListen(cancel){if(rec){if(cancel&&rec._cancel)rec._cancel();try{rec.abort()}catch(e){}rec=null}}
+
+/* ---------- full auto ---------- */
+const DEMO='תאריך הראשון ל-12 מספר רכב 62418333 דגם מאזדה 3 סוג גרירה רגילה יציאה קרני שומרון הברוש תשע, לאריאל אזור תעשייה';
+function openFull(){$('ovFull').hidden=false;$('fullMsg').hidden=true;$('fullDemo').hidden=true;$('fullHeard').textContent='…';$('fullHeard').classList.add('dim');startFull()}
+function startFull(){
+  $('fullMic').classList.add('on');$('fullMsg').hidden=true;
+  listen({bar:$('fullBar'),
+    onText:t=>{$('fullHeard').textContent=t;$('fullHeard').classList.remove('dim')},
+    onDone:t=>{$('fullMic').classList.remove('on');if(!t){showFullErr('לא שמעתי כלום. לחץ על המיקרופון ונסה שוב.');return}finishFull(t)},
+    onError:m=>{$('fullMic').classList.remove('on');showFullErr(m)}});
+}
+function showFullErr(m){$('fullMsg').textContent=m;$('fullMsg').hidden=false;$('fullDemo').hidden=false}
+function finishFull(t){
+  const r=parseAll(t);
+  $('ovFull').hidden=true;applyFields(r);
+  const n=Object.keys(r).length;toast(n?`מולאו ${n} שדות`:'לא הבנתי את השדות');
+  if(r.from&&r.to)routeNow();
+}
+$('goFull').onclick=openFull;
+$('fullMic').onclick=()=>{if(rec){const r=rec;r.stop()}else startFull()};
+$('fullClose').onclick=()=>{stopListen(true);$('fullMic').classList.remove('on');$('ovFull').hidden=true};
+$('fullDemo').onclick=()=>{$('fullHeard').textContent=DEMO;$('fullHeard').classList.remove('dim');setTimeout(()=>finishFull(DEMO),900)};
+
+/* ---------- half auto ---------- */
+const STEPS=[
+  {k:'date',q:'מה התאריך?',hint:'למשל: הראשון ל-12, או ״היום״'},
+  {k:'plate',q:'מה מספר הרכב?',hint:'אמור את הספרות'},
+  {k:'model',q:'מה דגם הרכב?',hint:'למשל: מאזדה 3'},
+  {k:'type',q:'איזה סוג גרירה?',hint:'רגילה · תאונה · חילוץ'},
+  {k:'from',q:'מאיפה לוקחים?',hint:'עיר, רחוב ומספר'},
+  {k:'to',q:'לאן מביאים?',hint:'עיר, רחוב ומספר'}];
+let hs=0;
+function openHalf(){hs=0;$('ovHalf').hidden=false;halfStep()}
+function halfStep(){
+  const s=STEPS[hs];
+  $('halfStep').textContent=`${hs+1} / ${STEPS.length}`;
+  $('halfQ').textContent=s.q;$('halfHint').textContent=s.hint;
+  $('halfDots').innerHTML=STEPS.map((x,i)=>`<i class="${i<hs?'done':i===hs?'now':''}"></i>`).join('');
+  $('halfHeard').textContent='…';$('halfHeard').classList.add('dim');$('halfMsg').hidden=true;$('halfType').hidden=true;
+  $('halfPrev').disabled=hs===0;
+  $('halfMic').classList.add('on');
+  listen({bar:$('halfBar'),
+    onText:t=>{$('halfHeard').textContent=t;$('halfHeard').classList.remove('dim')},
+    onDone:t=>{$('halfMic').classList.remove('on');if(!t){halfErr('לא שמעתי. לחץ על המיקרופון ונסה שוב.');return}halfAnswer(t)},
+    onError:m=>{$('halfMic').classList.remove('on');halfErr(m)}});
+}
+function halfErr(m){$('halfMsg').textContent=m;$('halfMsg').hidden=false;$('halfType').hidden=false}
+function halfAnswer(t){
+  const k=STEPS[hs].k,r={};
+  if(k==='date'){const d=parseDate(t);if(!d){halfErr('לא הבנתי את התאריך. נסה שוב, למשל: הראשון ל-12.');return}r.date=d}
+  if(k==='plate')r.plate=parsePlate(t);
+  if(k==='model')r.model=clean(t);
+  if(k==='type')r.type=parseType(t);
+  if(k==='from')r.from=addr(t);
+  if(k==='to')r.to=addr(t);
+  applyFields(r);
+  const shown=r.date?r.date.split('-').reverse().join('/'):Object.values(r)[0];
+  $('halfHeard').textContent='✓ '+shown;
+  setTimeout(halfNext,700);
+}
+function halfNext(){stopListen(true);if(hs<STEPS.length-1){hs++;halfStep()}else{$('ovHalf').hidden=true;toast('הטופס מולא');if($('from').value&&$('to').value)routeNow()}}
+$('goHalf').onclick=openHalf;
+$('halfMic').onclick=()=>{if(rec){rec.stop()}else halfStep()};
+$('halfSkip').onclick=halfNext;
+$('halfPrev').onclick=()=>{stopListen(true);if(hs>0){hs--;halfStep()}};
+$('halfClose').onclick=()=>{stopListen(true);$('halfMic').classList.remove('on');$('ovHalf').hidden=true};
+$('halfType').onclick=()=>{const k=STEPS[hs].k;$('ovHalf').hidden=true;stopListen(true);const el=k==='type'?$('ty1'):$(k);el.focus();el.scrollIntoView({block:'center'})};
+
+/* ---------- route + map (OpenStreetMap, free, no account) ---------- */
+let L_ready=null,map=null,layer=null;
+function loadLeaflet(){
+  if(L_ready)return L_ready;
+  L_ready=new Promise((res,rej)=>{
+    const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);
+    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=()=>res(window.L);s.onerror=rej;document.head.appendChild(s);
+  });
+  return L_ready;
+}
+async function geocode(q){
+  const u='https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=il&accept-language=he&q='+encodeURIComponent(q);
+  const r=await fetch(u);const j=await r.json();
+  if(!j.length)throw new Error('לא מצאתי את הכתובת: '+q);
+  return [+j[0].lat,+j[0].lon];
+}
+function msg(t,cls){const e=$('routeMsg');e.textContent=t;e.className='note'+(cls?' '+cls:'')}
+async function routeNow(){
+  const f=$('from').value.trim(),t=$('to').value.trim();
+  if(!f||!t){msg('צריך שתי כתובות: מאיפה ולאן.','bad');return}
+  msg('מחפש מסלול…');$('calcRoute').disabled=true;
+  try{
+    const [a,b]=await Promise.all([geocode(f),geocode(t)]);
+    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`);
+    const j=await r.json();
+    if(!j.routes||!j.routes.length)throw new Error('לא נמצא מסלול נסיעה בין הכתובות.');
+    const km=j.routes[0].distance/1000;
+    const d=S.unit==='km'?km:km/1.609344;
+    $('dist').value=Math.round(d*10)/10;flash('dist');render();
+    msg(`נמצא מסלול: ${Math.round(d*10)/10} ${uName()}, כ-${Math.round(j.routes[0].duration/60)} דקות נסיעה.`,'ok');
+    await drawMap(a,b,j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]));
+  }catch(e){
+    msg((e&&e.message&&/[א-ת]/.test(e.message)?e.message:'לא הצלחתי להתחבר לשירות המפות. בתצוגה בצ׳אט זה חסום; באתר שלך זה יעבוד.')+' אפשר להקליד ק״מ ידנית.','bad');
+  }finally{$('calcRoute').disabled=false}
+}
+async function drawMap(a,b,line){
+  const L=await loadLeaflet();
+  $('map').hidden=false;
+  if(!map){map=L.map('map',{zoomControl:true,attributionControl:true});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)}
+  if(layer)layer.remove();
+  const dot=c=>L.circleMarker(c,{radius:8,color:'#1d1f22',weight:3,fillColor:c===a?'#1f7a4d':'#f2b705',fillOpacity:1});
+  layer=L.layerGroup([L.polyline(line,{color:'#1d1f22',weight:7,opacity:.35}),L.polyline(line,{color:'#f2b705',weight:4}),dot(a),dot(b)]).addTo(map);
+  setTimeout(()=>{map.invalidateSize();map.fitBounds(L.latLngBounds(line),{padding:[24,24]})},50);
+}
+$('calcRoute').onclick=routeNow;
+
+/* ---------- settings + history ---------- */
+function renderSettings(){
+  $('s-unit').value=S.unit;$('s-base').value=S.base;$('s-incl').value=S.incl;$('s-extra').value=S.extra;
+  $('s-incl-l').textContent=`כלול במחיר (${uName()})`;$('s-extra-l').textContent=`מחיר לכל ${uName()} נוסף (₪)`;
+  $('s-sil').value=S.silence;$('silVal').textContent=S.silence;
+}
+function renderJobs(){
+  const el=$('jobs');el.innerHTML='';
+  jobs.slice().reverse().forEach(j=>{
+    const d=document.createElement('div');d.className='job';
+    d.innerHTML=`<div class="h"><span class="p"></span><b></b></div>
+      <div class="h"><span class="m"></span><span class="chip"></span></div>
+      <div class="r"></div>
+      <div class="h"><span class="ex"></span><button class="del">מחק</button></div>`;
+    d.querySelector('.p').textContent=j.plate||'—';
+    d.querySelector('b').textContent=money(j.total);
+    d.querySelector('.m').textContent=`${j.model||''} · ${(j.date||'').split('-').reverse().join('/')}`;
+    d.querySelector('.chip').textContent=j.type;
+    d.querySelector('.r').textContent=`${j.from||'?'} ← ${j.to||'?'} · ${j.dist} ${j.unit==='mi'?'מייל':'ק״מ'}`;
+    d.querySelector('.ex').textContent=j.ex?'דוגמה':'';
+    d.querySelector('.del').onclick=()=>{jobs=jobs.filter(x=>x.id!==j.id);store.set('tow.jobs',jobs);renderJobs()};
+    el.appendChild(d);
+  });
+  $('cnt').textContent=`${jobs.length} גרירות`;
+  $('sumAll').textContent='סה״כ '+money(jobs.reduce((a,j)=>a+j.total,0));
+}
+let cur='new';
+function show(v){
+  cur=v;
+  $('v-new').style.display=v==='new'?'grid':'none';
+  ['menu','list','set','voice'].forEach(x=>$('v-'+x).hidden=v!==x);
+  $('bar').hidden=v==='new';
+  $('barTitle').textContent={menu:'הגדרות',list:'היסטוריה',set:'מחירון',voice:'הקלטה קולית'}[v]||'';
+  $('backTxt').textContent=v==='menu'?'לגרירה חדשה':'הגדרות';
+  if(v==='list')renderJobs();if(v==='set'||v==='voice')renderSettings();
+  window.scrollTo(0,0);
+}
+$('gear').onclick=()=>show(cur==='new'?'menu':'new');
+$('back').onclick=()=>show(cur==='menu'?'new':'menu');
+document.querySelectorAll('.mi').forEach(b=>b.onclick=()=>show(b.dataset.go));
+['dist','from','to'].forEach(id=>$(id).addEventListener('input',render));
+['s-unit','s-base','s-incl','s-extra'].forEach(id=>$(id).addEventListener('input',()=>{
+  Object.assign(S,{unit:$('s-unit').value,base:+$('s-base').value||0,incl:+$('s-incl').value||0,extra:+$('s-extra').value||0});
+  saveS();renderSettings();render();
+}));
+$('s-sil').addEventListener('input',()=>{S.silence=+$('s-sil').value;$('silVal').textContent=S.silence;saveS()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('save').onclick=()=>{
+  const c=calc($('dist').value);
+  jobs.push({id:Date.now(),date:$('date').value,plate:$('plate').value.trim(),model:$('model').value.trim(),
+    type:document.querySelector('input[name=type]:checked').value,from:$('from').value.trim(),to:$('to').value.trim(),
+    dist:+$('dist').value||0,unit:S.unit,total:c.total});
+  store.set('tow.jobs',jobs);
+  ['plate','model','from','to','dist'].forEach(id=>$(id).value='');$('map').hidden=true;msg('הקלד שתי כתובות ולחץ ״חשב מסלול״. הק״מ והמפה יתמלאו לבד.');render();
+  toast('נשמר');
+};
+// example filled form
+$('date').value=iso(new Date());
+$('plate').value='62-418-33';$('model').value='מאזדה 3';
+$('from').value='קרני שומרון, הברוש 9';$('to').value='אריאל, אזור התעשייה';$('dist').value=18;
+render();
+</script>
+
+</body>
+</html>
