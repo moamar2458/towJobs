@@ -82,6 +82,7 @@ input.flash{animation:flash 1.2s ease-out}
 .note{font-size:.8rem;color:var(--muted);margin:0}
 .note.bad{color:var(--bad)}
 .note.ok{color:var(--good)}
+.gframe{display:block;width:100%;height:280px;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--bg)}
 #map{height:230px;border-radius:12px;border:1px solid var(--line);overflow:hidden;direction:ltr;background:var(--bg)}
 
 .total{background:var(--asphalt);color:var(--asphalt-fg);border-radius:14px;padding:16px;display:grid;gap:8px;font-variant-numeric:tabular-nums}
@@ -141,7 +142,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 </head>
 <body>
 <header class="top"><div class="bsd">בס״ד</div><div class="in">
-  <div><h1>יומן גרירות</h1><p class="sub">דוגמה · גרסה 0.8</p></div>
+  <div><h1>יומן גרירות</h1><p class="sub">דוגמה · גרסה 0.9.1</p></div>
   <button class="gear" id="gear" aria-label="הגדרות"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 
@@ -197,6 +198,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
       </div>
       <p class="note" id="routeMsg">הקלד שתי כתובות ולחץ ״חשב מסלול״. הק״מ והמפה יתמלאו לבד.</p>
       <div id="map" hidden></div>
+      <iframe id="gframe" class="gframe" title="מסלול בגוגל מפות" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
       <label><span id="distLabel">סה״כ ק״מ</span><input type="number" id="dist" min="0" step="0.1" inputmode="decimal"></label>
     </section>
     </form>
@@ -375,32 +377,52 @@ function applyFields(r){
 /* ---------- microphone ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null;
-function listen({onText,onDone,onError,bar}){
+/*
+  Listening that does not stop too early.
+  - The silence countdown (the slider in the settings) starts only when we are ready:
+    half automatic – after some speech was heard; full automatic – after "לאן" / "יעד" and an address were heard.
+  - iPhone (Safari) stops listening by itself after a short pause. Until the countdown finishes, listening is started
+    again right away, and the words heard so far are kept.
+*/
+function listen({onText,onDone,onError,bar,ready}){
   stopListen(true);
   if(!SR){onError('הדפדפן הזה לא תומך בהקלטה קולית. נסה ב-Safari או ב-Chrome.');return}
-  const r=new SR();rec=r;r.lang='he-IL';r.continuous=true;r.interimResults=true;
-  let finalT='',lastT='',timer=null,t0=0,raf=0,done=false;
+  let kept='',lastT='',timer=null,t0=0,raf=0,done=false,r=null,starts=0,lastStart=0;
   const ms=()=>S.silence*1000;
-  const tick=()=>{const p=Math.min(1,(Date.now()-t0)/ms());if(bar)bar.style.width=(p*100)+'%';raf=requestAnimationFrame(tick)};
-  const arm=()=>{clearTimeout(timer);t0=Date.now();timer=setTimeout(finish,ms())};
-  function finish(){if(done)return;done=true;clearTimeout(timer);cancelAnimationFrame(raf);if(bar)bar.style.width='0';try{r.stop()}catch(e){}rec=null;onDone(lastT.trim())}
-  r.onresult=e=>{let interim='';finalT='';for(let i=0;i<e.results.length;i++){const s=e.results[i][0].transcript;if(e.results[i].isFinal)finalT+=s+' ';else interim+=s}
-    lastT=(finalT+interim).replace(/\s+/g,' ');onText(lastT);if(bar)arm()};
-  r.onerror=e=>{if(done)return;done=true;clearTimeout(timer);cancelAnimationFrame(raf);rec=null;
-    onError(e.error==='not-allowed'||e.error==='service-not-allowed'?'אין גישה למיקרופון. בתצוגה בצ׳אט המיקרופון חסום; באתר שלך זה יעבוד אחרי שתאשר מיקרופון.':e.error==='no-speech'?'לא שמעתי כלום. נסה שוב.':'ההקלטה נעצרה ('+e.error+').')};
-  r.onend=()=>{if(!done)finish()};
-  r.stop.cancel=()=>{done=true;clearTimeout(timer);cancelAnimationFrame(raf)};
-  rec._cancel=()=>{done=true;clearTimeout(timer);cancelAnimationFrame(raf);if(bar)bar.style.width='0'};
-  try{r.start();arm();tick()}catch(e){onError('לא הצלחתי להפעיל את המיקרופון.')}
+  const isReady=()=>ready?ready(lastT.trim()):!!lastT.trim();
+  const tick=()=>{const p=timer?Math.min(1,(Date.now()-t0)/ms()):0;if(bar)bar.style.width=(p*100)+'%';raf=requestAnimationFrame(tick)};
+  const arm=()=>{clearTimeout(timer);timer=null;if(!isReady())return;t0=Date.now();timer=setTimeout(finish,ms())};
+  function end(){done=true;clearTimeout(timer);timer=null;cancelAnimationFrame(raf);if(bar)bar.style.width='0';rec=null;try{r&&r.abort()}catch(e){}}
+  function finish(){if(done)return;end();onDone(lastT.trim())}
+  function start(){
+    if(done)return;
+    r=new SR();r.lang='he-IL';r.continuous=true;r.interimResults=true;
+    const base=kept; // what was heard before this round
+    r.onresult=e=>{let fin='',interim='';for(let i=0;i<e.results.length;i++){const s=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=s+' ';else interim+=s}
+      lastT=(base+' '+fin+interim).replace(/\s+/g,' ').trim();kept=lastT;onText(lastT);arm()};
+    r.onerror=e=>{if(done)return;
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){end();onError('אין גישה למיקרופון. בתצוגה בצ׳אט המיקרופון חסום; באתר שלך זה יעבוד אחרי שתאשר מיקרופון.');return}
+      if(e.error==='audio-capture'){end();onError('לא נמצא מיקרופון.');return}
+      /* no-speech / aborted / network: onend comes next and listening starts again */};
+    r.onend=()=>{if(done)return;kept=lastT; // the phone stopped listening before we were done: start again right away
+      const quick=Date.now()-lastStart<300;if(++starts>400){finish();return}
+      if(quick)setTimeout(start,250);else start()};
+    lastStart=Date.now();
+    try{r.start()}catch(e){if(starts===0){end();onError('לא הצלחתי להפעיל את המיקרופון.')}else setTimeout(start,300)}
+    rec={stop:finish,_cancel:end,abort:()=>{try{r.abort()}catch(e){}}};
+  }
+  start();tick();
 }
-function stopListen(cancel){if(rec){if(cancel&&rec._cancel)rec._cancel();try{rec.abort()}catch(e){}rec=null}}
+function stopListen(cancel){if(rec){const x=rec;rec=null;if(cancel)x._cancel();else x.stop()}}
+/* full automatic is ready to finish only when the destination and an address were heard */
+const heardDest=t=>{const m=t.match(/(?:לאן|יעד)\s*[:,-]?\s*(\S.*)$/);return!!(m&&m[1].replace(/[^א-תA-Za-z0-9]/g,'').length>=2)};
 
 /* ---------- full auto ---------- */
 const DEMO='תאריך הראשון ל-12 מספר רכב 62418333 דגם מאזדה 3 סוג גרירה רגילה יציאה קרני שומרון הברוש תשע, לאריאל אזור תעשייה';
 function openFull(){$('ovFull').hidden=false;$('fullMsg').hidden=true;$('fullDemo').hidden=true;$('fullHeard').textContent='…';$('fullHeard').classList.add('dim');startFull()}
 function startFull(){
   $('fullMic').classList.add('on');$('fullMsg').hidden=true;
-  listen({bar:$('fullBar'),
+  listen({bar:$('fullBar'),ready:heardDest,
     onText:t=>{$('fullHeard').textContent=t;$('fullHeard').classList.remove('dim')},
     onDone:t=>{$('fullMic').classList.remove('on');if(!t){showFullErr('לא שמעתי כלום. לחץ על המיקרופון ונסה שוב.');return}finishFull(t)},
     onError:m=>{$('fullMic').classList.remove('on');showFullErr(m)}});
@@ -413,7 +435,7 @@ function finishFull(t){
   if(r.from&&r.to)routeNow();
 }
 $('goFull').onclick=openFull;
-$('fullMic').onclick=()=>{if(rec){const r=rec;r.stop()}else startFull()};
+$('fullMic').onclick=()=>{if(rec)rec.stop();else startFull()};
 $('fullClose').onclick=()=>{stopListen(true);$('fullMic').classList.remove('on');$('ovFull').hidden=true};
 $('fullDemo').onclick=()=>{$('fullHeard').textContent=DEMO;$('fullHeard').classList.remove('dim');setTimeout(()=>finishFull(DEMO),900)};
 
@@ -479,9 +501,15 @@ async function geocode(q){
   return [+j[0].lat,+j[0].lon];
 }
 function msg(t,cls){const e=$('routeMsg');e.textContent=t;e.className='note'+(cls?' '+cls:'')}
+function showGoogleRoute(f,t){ // Google's own route map, embedded (free, no account)
+  const g=$('gframe');
+  g.src='https://maps.google.com/maps?saddr='+encodeURIComponent(f)+'&daddr='+encodeURIComponent(t)+'&dirflg=d&hl=iw&output=embed';
+  g.hidden=false;
+}
 async function routeNow(){
   const f=$('from').value.trim(),t=$('to').value.trim();
   if(!f||!t){msg('צריך שתי כתובות: מאיפה ולאן.','bad');return}
+  showGoogleRoute(f,t);
   msg('מחפש מסלול…');$('calcRoute').disabled=true;
   try{
     const [a,b]=await Promise.all([geocode(f),geocode(t)]);
@@ -492,7 +520,6 @@ async function routeNow(){
     const d=S.unit==='km'?km:km/1.609344;
     $('dist').value=Math.round(d*10)/10;flash('dist');render();
     msg(`נמצא מסלול: ${Math.round(d*10)/10} ${uName()}, כ-${Math.round(j.routes[0].duration/60)} דקות נסיעה.`,'ok');
-    await drawMap(a,b,j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]));
   }catch(e){
     msg((e&&e.message&&/[א-ת]/.test(e.message)?e.message:'לא הצלחתי להתחבר לשירות המפות. בתצוגה בצ׳אט זה חסום; באתר שלך זה יעבוד.')+' אפשר להקליד ק״מ ידנית.','bad');
   }finally{$('calcRoute').disabled=false}
