@@ -42,6 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .bar{display:flex;align-items:center;gap:12px;margin-top:16px}
 .bar b{font:700 1.15rem var(--display)}
 .back{font:600 .95rem var(--display);background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:8px 12px;cursor:pointer}
+.back.newJob{background:#1f7385;border-color:#1f7385;color:#fff;font-size:1.1rem;font-weight:700;padding:12px 18px;border-radius:12px;box-shadow:0 3px 10px rgba(31,115,133,.35)}
 .menu{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .mi{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--fg);text-align:right;cursor:pointer;font:inherit}
 .mi:last-child{border-bottom:0}
@@ -148,8 +149,12 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 .mic.on::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:3px solid var(--rec);animation:pulse 1.4s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.25);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mic.on::after{animation:none}input.flash{animation:none}}
-.timer{height:6px;width:180px;border-radius:3px;background:#444950;overflow:hidden}
-.timer i{display:block;height:100%;width:0;background:var(--accent)}
+.road{position:relative;width:min(300px,100%);height:58px;direction:ltr}
+.road::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 16px,#444950 16px 32px);background-size:32px 4px}
+.road .mini{position:absolute;right:0;bottom:3px;width:92px;transition:transform .12s linear}
+.road svg{display:block;width:100%;height:auto;fill:none;overflow:visible}.road .tRope{display:none}
+.road:not(.go) *{animation:none!important}.road.go::after{animation:lane .5s linear infinite}
+@keyframes lane{to{background-position:32px 0}}
 .ov .msg{color:#ffb4ab;font-size:.9rem;margin:0;max-width:34ch}
 .ov .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .ov .acts .btn{background:#3a3e45;color:var(--asphalt-fg);border-color:#555a62}
@@ -157,6 +162,25 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 .ov .stage{flex:1;position:relative;display:flex;min-height:0;margin-left:calc(-1*max(20px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(20px,env(safe-area-inset-right,0px)))}
 #ovHalf{overflow:hidden}
 .pg{flex:1;min-width:0;display:flex;position:relative;background:var(--asphalt);padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.pg.padded{overflow-y:auto;overscroll-behavior:contain}
+.pg.padded .mid{align-content:start;gap:10px;padding:6px 0 10px}
+.pg.padded .q{font-size:1.6rem}.pg.padded .mic{width:78px;height:78px}.pg.padded .mic svg{width:34px;height:34px}.pg.padded .heard{min-height:1.5em;font-size:1.1rem}
+.pad{width:100%;max-width:360px;display:grid;gap:10px}
+.pad button{font:700 1.2rem var(--display);border:0;border-radius:14px;background:#3a3e45;color:var(--asphalt-fg);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.pad button:active{background:#555a62}
+.pad .ok{background:var(--accent);color:var(--accent-ink)}.pad .ok:active{background:#d99e00}.pad .ok:disabled{opacity:.35}
+.pad .big{min-height:56px}
+.pad.typ{grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.pad.typ .big{min-height:92px;font-size:1.5rem;border:2px solid var(--accent)}.pad.typ .wide{grid-column:1/-1}
+.plateShow{justify-self:center;min-width:210px;direction:ltr;text-align:center;font:700 1.5rem/1.2 var(--display);letter-spacing:.08em;background:#ffd400;color:#111;border:2px solid #111;border-radius:10px;padding:6px 14px}
+.plateShow.none{direction:rtl;letter-spacing:0;font-weight:500;color:#6b5a00}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr}.keys .key{min-height:56px;font-size:1.6rem}.keys .ok{font-size:1.15rem}
+@media (max-height:700px){.keys .key{min-height:46px}.keys{gap:6px}.pg.padded .mic{width:64px;height:64px}.pg.padded .mid{gap:8px}}
+.wheel{position:relative;display:grid;grid-template-columns:1fr 1.4fr 1.2fr;height:200px;border-radius:14px;background:#3a3e45;overflow:hidden}
+.wheel::before{content:"";position:absolute;left:8px;right:8px;top:80px;height:40px;border-radius:10px;background:#555a62}
+.wcol{position:relative;height:200px;padding:80px 0;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;outline-offset:-3px;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
+.wcol::-webkit-scrollbar{display:none}
+.wcol div{height:40px;line-height:40px;scroll-snap-align:center;text-align:center;font:500 1.15rem/40px var(--display);color:#c9c6bd;cursor:pointer}
+.wcol .sel{color:var(--accent);font-weight:700;font-size:1.3rem}
 .pg.ghost{position:absolute;inset:0;pointer-events:none}
 .pg.towed{pointer-events:none;z-index:1;will-change:transform}
 .pg.towed::before{content:"";position:absolute;top:0;bottom:0;left:0;width:10px;background:repeating-linear-gradient(-45deg,var(--accent) 0 12px,#1d1f22 12px 24px)}
@@ -339,7 +363,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
     <p class="q">דבר, אני מקשיב</p>
     <div class="say">למשל: <b>תאריך</b> הראשון ל-12, <b>מספר רכב</b> 62418333, <b>דגם</b> מאזדה 3, <b>סוג</b> גרירה רגילה, <b>יציאה</b> קרני שומרון הברוש 9, <b>לאן</b> אריאל אזור תעשייה</div>
     <button class="mic" id="fullMic" aria-label="הקלטה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    <div class="timer"><i id="fullBar"></i></div>
+    <div class="road" id="fullRoad" aria-hidden="true"><div class="mini" id="fullTruck"></div></div>
     <div class="heard dim" id="fullHeard">…</div>
     <p class="msg" id="fullMsg" hidden></p>
     <div class="acts"><button class="btn" id="fullDemo" hidden>נסה עם המשפט לדוגמה</button></div>
@@ -361,6 +385,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
       <button class="btn" id="halfType" hidden>הקלד במקום</button>
       <button class="btn" id="halfSkip">דלג ←</button>
     </div>
+    <div class="pad" id="halfPad" hidden></div>
   </div></div></div>
 </div>
 
@@ -389,7 +414,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 <div class="toast" id="toast" hidden>נשמר</div>
 
 <script>
-const APP_VERSION='1.0.7';
+const APP_VERSION='1.0.8';
 const $=id=>document.getElementById(id);
 $('ver').textContent='גרסה '+APP_VERSION;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -498,15 +523,15 @@ let rec=null;
   - iPhone (Safari) stops listening by itself after a short pause. Until the countdown finishes, listening is started
     again right away, and the words heard so far are kept.
 */
-function listen({onText,onDone,onError,bar,ready}){
+function listen({onText,onDone,onError,prog,ready}){
   stopListen(true);
   if(!SR){onError('הדפדפן הזה לא תומך בהקלטה קולית. נסה ב-Safari או ב-Chrome.');return}
   let kept='',lastT='',timer=null,t0=0,raf=0,done=false,r=null,starts=0,lastStart=0;
   const ms=()=>S.silence*1000;
   const isReady=()=>ready?ready(lastT.trim()):!!lastT.trim();
-  const tick=()=>{const p=timer?Math.min(1,(Date.now()-t0)/ms()):0;if(bar)bar.style.width=(p*100)+'%';raf=requestAnimationFrame(tick)};
+  const tick=()=>{const p=timer?Math.min(1,(Date.now()-t0)/ms()):0;if(prog)prog(p);raf=requestAnimationFrame(tick)};
   const arm=()=>{clearTimeout(timer);timer=null;if(!isReady())return;t0=Date.now();timer=setTimeout(finish,ms())};
-  function end(){done=true;clearTimeout(timer);timer=null;cancelAnimationFrame(raf);if(bar)bar.style.width='0';rec=null;try{r&&r.abort()}catch(e){}}
+  function end(){done=true;clearTimeout(timer);timer=null;cancelAnimationFrame(raf);rec=null;if(prog)prog(0);try{r&&r.abort()}catch(e){}}
   function finish(){if(done)return;end();onDone(lastT.trim())}
   function start(){
     if(done)return;
@@ -534,9 +559,12 @@ const heardDest=t=>{const m=t.match(/(?:לאן|יעד)\s*[:,-]?\s*(\S.*)$/);retu
 /* ---------- full auto ---------- */
 const DEMO='תאריך הראשון ל-12 מספר רכב 62418333 דגם מאזדה 3 סוג גרירה רגילה יציאה קרני שומרון הברוש תשע, לאריאל אזור תעשייה';
 function openFull(){$('ovFull').hidden=false;$('fullMsg').hidden=true;$('fullDemo').hidden=true;$('fullHeard').textContent='…';$('fullHeard').classList.add('dim');startFull()}
+$('fullTruck').innerHTML=$('truck').innerHTML; // the same truck, small
+/* it drives on the spot while listening, and along the road (right to left) while the silence is counted */
+const fullDrive=p=>{$('fullRoad').classList.toggle('go',!!rec);$('fullTruck').style.transform='translateX('+(-p*($('fullRoad').clientWidth-92))+'px)'};
 function startFull(){
   $('fullMic').classList.add('on');$('fullMsg').hidden=true;
-  listen({bar:$('fullBar'),ready:heardDest,
+  listen({prog:fullDrive,ready:heardDest,
     onText:t=>{$('fullHeard').textContent=t;$('fullHeard').classList.remove('dim')},
     onDone:t=>{$('fullMic').classList.remove('on');if(!t){showFullErr('לא שמעתי כלום. לחץ על המיקרופון ונסה שוב.');return}finishFull(t)},
     onError:m=>{$('fullMic').classList.remove('on');showFullErr(m)}});
@@ -553,6 +581,51 @@ $('fullMic').onclick=()=>{if(rec)rec.stop();else startFull()};
 $('fullClose').onclick=()=>{stopListen(true);$('fullMic').classList.remove('on');$('ovFull').hidden=true};
 $('fullDemo').onclick=()=>{$('fullHeard').textContent=DEMO;$('fullHeard').classList.remove('dim');setTimeout(()=>finishFull(DEMO),900)};
 
+/* ---------- half auto: filling by hand under the microphone (date wheel, number keys, tow type buttons) ---------- */
+const MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+/* a touch on the panel: the microphone stops, so it does not move on by itself */
+function halfManual(){if(rec){stopListen(true);$('halfMic').classList.remove('on')}$('halfMsg').hidden=true}
+function halfPanel(k){
+  const box=$('halfPad');box.innerHTML='';box.className='pad';box.hidden=!['date','plate','type'].includes(k);
+  $('halfPage').classList.toggle('padded',!box.hidden);
+  if(box.hidden)return;
+  const btn=(t,cls,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=cls;b.onclick=fn;return b};
+  if(k==='type'){
+    box.classList.add('typ');
+    [['גרירה','רגילה'],['תאונה','תאונה'],['חילוץ','חילוץ']].forEach(([t,v],i)=>box.appendChild(btn(t,'big'+(i===2?' wide':''),()=>{halfManual();halfAnswer(v)})));
+  }
+  if(k==='plate'){
+    let v='';
+    const show=document.createElement('div');show.className='plateShow';show.setAttribute('aria-live','polite');
+    const keys=document.createElement('div');keys.className='keys';
+    const ok=btn('אישור','key ok',()=>{halfManual();halfAnswer(v)});
+    const draw=()=>{show.textContent=v?(v.length>6?parsePlate(v):v):'מספר רכב';show.classList.toggle('none',!v);ok.disabled=v.length<5};
+    const add=d=>()=>{halfManual();if(v.length<8)v+=d;draw()};
+    '123456789'.split('').forEach(d=>keys.appendChild(btn(d,'key',add(d))));
+    const del=btn('⌫','key',()=>{halfManual();v=v.slice(0,-1);draw()});del.setAttribute('aria-label','מחק ספרה');
+    keys.append(del,btn('0','key',add('0')),ok);box.append(show,keys);draw();
+  }
+  if(k==='date'){
+    const now=new Date(),cur=($('date').value||iso(now)).split('-').map(Number),ys=[];
+    for(let y=Math.min(now.getFullYear()-2,cur[0]);y<=Math.max(now.getFullYear()+1,cur[0]);y++)ys.push(y);
+    const wheel=document.createElement('div');wheel.className='wheel';
+    const col=(name,items,sel)=>{
+      const c=document.createElement('div');c.className='wcol';c.tabIndex=0;c.setAttribute('aria-label',name);
+      items.forEach((t,i)=>{const e=document.createElement('div');e.textContent=t;e.onclick=()=>c.scrollTo({top:i*WH,behavior:'smooth'});c.appendChild(e)});
+      c.at=()=>Math.max(0,Math.min(items.length-1,Math.round(c.scrollTop/WH)));
+      c.mark=()=>{const n=c.at();[...c.children].forEach((e,i)=>e.classList.toggle('sel',i===n))};
+      ['pointerdown','touchstart','wheel','keydown'].forEach(ev=>c.addEventListener(ev,halfManual,{passive:true}));
+      let tm;c.addEventListener('scroll',()=>{c.mark();clearTimeout(tm);tm=setTimeout(fix,160)},{passive:true});
+      wheel.appendChild(c);c.start=()=>{c.scrollTop=sel*WH;c.mark()};return c};
+    const d=col('יום',Array.from({length:31},(x,i)=>i+1),cur[2]-1),m=col('חודש',MON,cur[1]-1),y=col('שנה',ys,ys.indexOf(cur[0]));
+    const last=()=>new Date(ys[y.at()],m.at()+1,0).getDate();
+    function fix(){const l=last();if(d.at()+1>l)d.scrollTo({top:(l-1)*WH,behavior:'smooth'})} // no 31 in a short month
+    box.append(wheel,btn('אישור התאריך','big wide ok',()=>{halfManual();const day=Math.min(d.at()+1,last());halfAnswer('',ys[y.at()]+'-'+pad(m.at()+1)+'-'+pad(day))}));
+    [d,m,y].forEach(c=>c.start());
+  }
+}
+const WH=40; // the height of one row in the date wheel
+
 /* ---------- half auto ---------- */
 const STEPS=[
   {k:'date',q:'מה התאריך?',hint:'למשל: הראשון ל-12, או ״היום״'},
@@ -563,9 +636,9 @@ const STEPS=[
   {k:'to',q:'לאן מביאים?',hint:'עיר, רחוב ומספר'}];
 let hs=0;
 /* the tow truck: it drives from right to left with the next page hooked behind it, lets go, and drives off */
-let halfTm=null,towEnd=null;
+let halfTm=null,towEnd=null,halfBusy=false,halfTok=0; // halfBusy: this page was already answered
 const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-function halfStop(){clearTimeout(halfTm);if(towEnd)towEnd(false)}
+function halfStop(){clearTimeout(halfTm);halfBusy=false;halfTok++;if(towEnd)towEnd(false)}
 /* els: what slides in; cover: the old screen on top of it, opened up behind the truck (only for the form at the end) */
 function towIn(els,cover,then){
   const W=window.innerWidth,truck=$('truck'),slow=calm(),list=[];
@@ -594,7 +667,9 @@ function halfTow(n){
   const page=$('halfPage');
   if(hs+n<STEPS.length){
     const g=page.cloneNode(true);g.classList.add('ghost');g.removeAttribute('id');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.setAttribute('aria-hidden','true');
-    page.before(g);hs+=n;halfShow();page.classList.add('towed');
+    page.before(g);g.scrollTop=page.scrollTop;
+    const was=page.querySelectorAll('.wcol');g.querySelectorAll('.wcol').forEach((c,i)=>c.scrollTop=was[i].scrollTop);
+    hs+=n;halfShow();page.classList.add('towed');
     towIn([page],null,halfListen);
   }else{
     window.scrollTo(0,0);
@@ -612,6 +687,7 @@ function halfShow(){
   $('halfHeard').textContent='…';$('halfHeard').classList.add('dim');$('halfMsg').hidden=true;$('halfType').hidden=true;
   $('halfPrev').disabled=hs===0;
   $('halfMic').classList.remove('on');
+  $('halfPage').scrollTop=0;halfPanel(s.k);
 }
 function halfListen(){
   $('halfMic').classList.add('on');
@@ -621,19 +697,21 @@ function halfListen(){
     onError:m=>{$('halfMic').classList.remove('on');halfErr(m)}});
 }
 function halfErr(m){$('halfMsg').textContent=m;$('halfMsg').hidden=false;$('halfType').hidden=false}
-function halfAnswer(t){
+function halfAnswer(t,iso){
+  if(halfBusy)return;
   const k=STEPS[hs].k,r={};
-  if(k==='date'){const d=parseDate(t);if(!d){halfErr('לא הבנתי את התאריך. נסה שוב, למשל: הראשון ל-12.');return}r.date=d}
+  if(k==='date'){const d=iso||parseDate(t);if(!d){halfErr('לא הבנתי את התאריך. נסה שוב, למשל: הראשון ל-12.');return}r.date=d}
   if(k==='plate')r.plate=parsePlate(t);
   if(k==='model')r.model=clean(t);
   if(k==='type')r.type=parseType(t);
   if(k==='from')r.from=addr(t);
   if(k==='to')r.to=addr(t);
-  const car=applyFields(r),step=hs;
+  halfBusy=true;
+  const car=applyFields(r),step=hs,tok=halfTok;
   const shown=r.date?r.date.split('-').reverse().join('/'):Object.values(r)[0];
-  $('halfHeard').textContent='✓ '+shown;
+  $('halfHeard').textContent='✓ '+shown;$('halfHeard').classList.remove('dim');
   if(k==='plate'){ // the car was found: its model is not asked
-    car.then(found=>{if(hs!==step||$('ovHalf').hidden||rec)return;if(!found){halfTow(1);return}
+    car.then(found=>{if(tok!==halfTok||hs!==step||$('ovHalf').hidden||rec)return;if(!found){halfTow(1);return}
       $('halfHeard').textContent='✓ '+$('model').value;halfTm=setTimeout(()=>halfTow(2),900)});
     return}
   halfTm=setTimeout(()=>halfTow(1),400);
@@ -950,6 +1028,7 @@ function show(v){
   $('bar').hidden=v==='new';
   $('barTitle').textContent={menu:'הגדרות',list:'היסטוריה',set:'מחירון',voice:'הקלטה קולית',km:'מצב חישוב ק״מ',send:'שליחת קריאה',call:'פרטי הקריאה'}[v]||'';
   $('backTxt').textContent=v==='menu'||(v==='call'&&callBack==='new')?'לגרירה חדשה':v==='call'?'היסטוריה':'הגדרות';
+  $('back').classList.toggle('newJob',v==='call'&&callBack==='new');
   if(v!=='call')$('callMap').removeAttribute('src');
   if(v==='new'&&mapStale){mapStale=false;$('gframe').src=$('gframe').src} // it was loaded while hidden
   if(v==='list')renderJobs();if(v!=='list'&&v!=='new')renderSettings();
