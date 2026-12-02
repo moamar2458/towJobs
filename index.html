@@ -87,6 +87,7 @@ input.flash{animation:flash 1.2s ease-out}
 .sug{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:-6px}
 .sug button{display:block;width:100%;min-height:44px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;text-align:right;cursor:pointer;overflow-wrap:anywhere}
 .sug button:last-child{border-bottom:0}.sug button:hover,.sug button:active{background:var(--chip)}
+.use{padding:6px 10px;font-size:.85rem}
 .ver{text-align:center;font-size:.75rem;color:var(--muted);margin:0}
 .maps{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn{font:700 .95rem var(--display);border-radius:10px;padding:11px 14px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -96,11 +97,8 @@ input.flash{animation:flash 1.2s ease-out}
 .note.bad{color:var(--bad)}
 .note.ok{color:var(--good)}
 .gframe{display:block;width:100%;max-width:100%;box-sizing:border-box;height:280px;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--bg)}
-.shot{margin:10px 0}.shot img{display:block;width:100%;max-width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px}.shot a{display:block;margin-top:6px;color:var(--fg);font-weight:500;word-break:break-all;direction:ltr;text-align:right}
-.ocr{font-weight:700}
 .kmodes{display:grid;gap:8px}.kmodes label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;background:var(--bg)}
 .kmodes label input{width:auto;margin-top:4px;accent-color:var(--accent)}.kmodes label b{display:block;font-family:var(--display)}.kmodes label small{color:var(--muted);font-weight:400}
-.kmpick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.kmpick p{width:100%;margin:0;font-size:.9rem;color:var(--muted)}
 .job .shotT{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-top:6px}.job .rl{display:inline-block;margin-top:4px;color:var(--fg);font-size:.9rem}
 
 .total{background:var(--asphalt);color:var(--asphalt-fg);border-radius:14px;padding:16px;display:grid;gap:8px;font-variant-numeric:tabular-nums}
@@ -174,7 +172,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
       <button class="mi" data-go="list"><span><b>היסטוריה</b><small>כל הגרירות שנשמרו והסכום הכולל</small></span><i>‹</i></button>
       <button class="mi" data-go="set"><span><b>מחירון</b><small>מחיר קבוע, ק״מ כלולים ומחיר לכל ק״מ נוסף</small></span><i>‹</i></button>
       <button class="mi" data-go="voice"><span><b>הקלטה קולית</b><small>כמה שניות שקט עד שעוברים הלאה</small></span><i>‹</i></button>
-      <button class="mi" data-go="km"><span><b>מצב חישוב ק״מ</b><small id="kmModeSub">צילום מסך או גוגל אוטומטי</small></span><i>‹</i></button>
+      <button class="mi" data-go="km"><span><b>מצב חישוב ק״מ</b><small id="kmModeSub"></small></span><i>‹</i></button>
     </div>
   </div>
 
@@ -198,7 +196,8 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
         <label>תאריך<input type="date" id="date"></label>
         <label>מספר רכב<input id="plate" class="plate" inputmode="numeric" placeholder="12-345-67"></label>
       </div>
-      <label>דגם רכב<input id="model" placeholder="למשל: יונדאי i20"></label>
+      <label>דגם רכב<input id="model" placeholder="מתמלא לבד לפי מספר הרכב"></label>
+      <p class="note" id="carMsg" aria-live="polite" hidden></p>
       <p class="sec-label">סוג גרירה</p>
       <div class="types">
         <label><input type="radio" name="type" value="רגילה" id="ty1" checked><span>רגילה</span></label>
@@ -214,14 +213,10 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
       <label>לאן מביאים<input id="to" placeholder="כתובת יעד" autocomplete="off"></label>
       <div class="sug" id="toSug" hidden></div>
       <div class="maps">
-        <button type="button" class="btn acc" id="calcRoute">הצג מסלול</button>
         <a class="btn" id="gmap" href="https://www.google.com/maps" target="_blank" rel="noopener">פתח בגוגל מפות</a>
-        <label class="btn" id="shotBtn">העלה צילום מסך של המסלול<input type="file" id="shotFile" accept="image/*" hidden></label>
       </div>
-      <p class="note" id="routeMsg">הקלד שתי כתובות ולחץ ״הצג מסלול״. את הק״מ מקלידים, או טוענים צילום מסך של המסלול מגוגל מפות והק״מ נקראים ממנו.</p>
-      <div class="kmpick" id="kmPick" hidden></div>
-      <div class="shot" id="shot" hidden><img id="shotImg" alt="תמונת המסלול"><a id="shotLink" target="_blank" rel="noopener"></a></div>
-      <iframe id="gframe" class="gframe" title="מסלול בגוגל מפות" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
+      <p class="note" id="routeMsg">מלא שתי כתובות והק״מ יתמלאו לבד. אפשר גם להקליד ק״מ ביד.</p>
+      <iframe id="gframe" class="gframe" title="מסלול בגוגל מפות" referrerpolicy="no-referrer-when-downgrade"></iframe>
       <label><span id="distLabel">סה״כ ק״מ</span><input type="number" id="dist" min="0" step="0.1" inputmode="decimal"></label>
     </section>
     </form>
@@ -261,11 +256,11 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
     <section class="card">
       <p class="sec-label">מצב חישוב ק״מ</p>
       <div class="kmodes">
-        <label><input type="radio" name="kmode" value="shot" id="km1"><span><b>צילום מסך</b><small>חינם, בלי חשבון: מעלים צילום מסך של המסלול מגוגל מפות והק״מ נקראים ממנו</small></span></label>
-        <label><input type="radio" name="kmode" value="google" id="km2"><span><b>גוגל אוטומטי</b><small>הק״מ מתמלאים לבד ברגע ששתי הכתובות מלאות (צריך מפתח Google API)</small></span></label>
+        <label><input type="radio" name="kmode" value="auto" id="km0"><span><b>אוטומטי חינם</b><small>הק״מ מתמלאים לבד ברגע ששתי הכתובות מלאות, בלי מפתח ובלי תשלום</small></span></label>
+        <label><input type="radio" name="kmode" value="google" id="km2"><span><b>גוגל עם מפתח</b><small>כמו האוטומטי, עם מפתח Google API שלך</small></span></label>
       </div>
       <label>מפתח Google API<input id="s-gkey" dir="ltr" autocomplete="off" spellcheck="false" placeholder="AIza..."></label>
-      <p class="note">המפתח נחוץ רק למצב ״גוגל אוטומטי״. הוא נשמר רק בטלפון הזה.</p>
+      <p class="note">המפתח נחוץ רק למצב ״גוגל עם מפתח״. הוא נשמר רק בטלפון הזה.</p>
     </section>
   </div>
 
@@ -317,11 +312,13 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 <div class="toast" id="toast" hidden>נשמר</div>
 
 <script>
-const APP_VERSION='1.0.1';
+const APP_VERSION='1.0.2';
 const $=id=>document.getElementById(id);
 $('ver').textContent='גרסה '+APP_VERSION;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let S=Object.assign({unit:'km',base:300,incl:10,extra:10,silence:3,kmode:'shot',gkey:''},store.get('tow.settings2',{}));
+let S=Object.assign({unit:'km',base:300,incl:10,extra:10,silence:3,kmode:'auto',gkey:''},store.get('tow.settings2',{}));
+/* free automatic km is the normal way (screenshots were removed); a phone that uses its own Google key stays with it */
+if(!(S.kmode==='google'&&S.gkey))S.kmode='auto'
 const sampleJobs=[
   {id:1,date:'2026-11-30',plate:'45-678-12',model:'קיה פיקנטו',type:'רגילה',from:'קרני שומרון',to:'כפר סבא, התעשייה',dist:24,total:440,ex:true},
   {id:2,date:'2026-12-01',plate:'31-220-87',model:'טויוטה קורולה',type:'חילוץ',from:'כביש 55, צומת נבי ימין',to:'פתח תקווה, סגולה',dist:31,total:510,ex:true}];
@@ -406,11 +403,12 @@ function parseAll(text){
 function applyFields(r){
   if(r.date){$('date').value=r.date;flash('date')}
   if(r.plate){$('plate').value=r.plate;flash('plate')}
-  if(r.model){$('model').value=r.model;flash('model')}
+  if(r.model){$('model').value=r.model;modelAuto=false;flash('model')}
   if(r.type){document.querySelector(`input[name=type][value="${r.type}"]`).checked=true}
   if(r.from){$('from').value=r.from;flash('from')}
   if(r.to){$('to').value=r.to;flash('to')}
   render();
+  return r.plate?lookupCar():Promise.resolve(false);
 }
 
 /* ---------- microphone ---------- */
@@ -471,7 +469,7 @@ function finishFull(t){
   const r=parseAll(t);
   $('ovFull').hidden=true;applyFields(r);
   const n=Object.keys(r).length;toast(n?`מולאו ${n} שדות`:'לא הבנתי את השדות');
-  if(r.from&&r.to)routeNow();
+  autoRoute();
 }
 $('goFull').onclick=openFull;
 $('fullMic').onclick=()=>{if(rec)rec.stop();else startFull()};
@@ -510,12 +508,16 @@ function halfAnswer(t){
   if(k==='type')r.type=parseType(t);
   if(k==='from')r.from=addr(t);
   if(k==='to')r.to=addr(t);
-  applyFields(r);
+  const car=applyFields(r),step=hs;
   const shown=r.date?r.date.split('-').reverse().join('/'):Object.values(r)[0];
   $('halfHeard').textContent='✓ '+shown;
+  if(k==='plate'){ // the car was found: its model is not asked
+    car.then(found=>{if(hs!==step||$('ovHalf').hidden||rec)return;if(!found){halfNext();return}
+      $('halfHeard').textContent='✓ '+$('model').value;setTimeout(()=>{if(hs===step&&!$('ovHalf').hidden&&!rec){hs++;halfNext()}},1200)});
+    return}
   setTimeout(halfNext,700);
 }
-function halfNext(){stopListen(true);if(hs<STEPS.length-1){hs++;halfStep()}else{$('ovHalf').hidden=true;toast('הטופס מולא');if($('from').value&&$('to').value)routeNow()}}
+function halfNext(){stopListen(true);if(hs<STEPS.length-1){hs++;halfStep()}else{$('ovHalf').hidden=true;toast('הטופס מולא');autoRoute()}}
 $('goHalf').onclick=openHalf;
 $('halfMic').onclick=()=>{if(rec){rec.stop()}else halfStep()};
 $('halfSkip').onclick=halfNext;
@@ -523,27 +525,47 @@ $('halfPrev').onclick=()=>{stopListen(true);if(hs>0){hs--;halfStep()}};
 $('halfClose').onclick=()=>{stopListen(true);$('halfMic').classList.remove('on');$('ovHalf').hidden=true};
 $('halfType').onclick=()=>{const k=STEPS[hs].k;$('ovHalf').hidden=true;stopListen(true);const el=k==='type'?$('ty1'):$(k);el.focus();el.scrollIntoView({block:'center'})};
 
-/* ---------- route: Google's own map in the page (no key), or a screenshot from the gallery ---------- */
+/* ---------- route: Google's own map, always open (no key) ---------- */
 function msg(t,cls){const e=$('routeMsg');e.textContent=t;e.className='note'+(cls?' '+cls:'')}
 const routeLink=(f,t)=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(f)+'&destination='+encodeURIComponent(t);
-function routeNow(){
-  const f=$('from').value.trim(),t=$('to').value.trim();
-  if(!f||!t){msg('צריך שתי כתובות: מאיפה ולאן.','bad');return}
-  if(S.kmode==='google'){showEmbed(f,t);googleKm(f,t);return}
-  showEmbed(f,t);
-  msg('המסלול מוצג במפה. את הק״מ מקלידים, או מעלים צילום מסך של המסלול.');
+/* the map is always open: Israel until both addresses are there, then the route */
+function showMap(f,t){
+  const src=f&&t?'https://maps.google.com/maps?saddr='+encodeURIComponent(f)+'&daddr='+encodeURIComponent(t)+'&dirflg=d&hl=he&output=embed':'https://maps.google.com/maps?q='+encodeURIComponent('ישראל')+'&z=7&hl=he&output=embed';
+  const g=$('gframe');if(g.getAttribute('src')!==src)g.src=src;
 }
-function showEmbed(f,t){
-  const g=$('gframe');
-  g.src='https://maps.google.com/maps?saddr='+encodeURIComponent(f)+'&daddr='+encodeURIComponent(t)+'&output=embed';
-  g.hidden=false;$('shot').hidden=true;shot=null;$('kmPick').hidden=true;
-}
-/* "גוגל אוטומטי": the distance from the Google Routes API (the key stays on this phone) */
+/* "גוגל עם מפתח": the distance from the Google Routes API (the key stays on this phone) */
 let gJob=0;
+/* "אוטומטי חינם": the distance from Mo's free Google Apps Script */
+let lastPair='',kmBusy=false;
+const cancelKm=()=>{gJob++;kmBusy=false};
+async function scriptKm(f,t){
+  const job=++gJob,ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
+  kmBusy=true;$('dist').value='';render(); // km of the previous addresses must not stay in the price
+  msg('מחשב את הק״מ...');
+  let bad='אין חיבור';
+  try{
+    const j=await(await fetch(GEO_URL+'?action=km&from='+encodeURIComponent(f)+'&to='+encodeURIComponent(t),{signal:ac.signal})).json();
+    if(job!==gJob)return;
+    if(!j.ok||!(j.km>=0)){bad=/NOT_FOUND|ZERO_RESULTS/.test(j.error||'')?'גוגל לא מצא מסלול בין הכתובות':/too many|LIMIT/i.test(j.error||'')?'נגמרו החישובים החינמיים להיום':'שגיאה בחישוב';throw new Error(j.error||'no km')}
+    setKm(j.km,'מגוגל');
+    if(j.minutes)msg($('routeMsg').textContent.replace('. אפשר',`, כ־${j.minutes} דקות נסיעה. אפשר`),'ok');
+    if(j.partial)msg(`${j.km} ק״מ, אבל גוגל לא בטוח בכתובת. הוא חישב: ${j.from} ← ${j.to}. בדוק שזה נכון.`,'bad');
+  }catch(e){
+    if(job===gJob)msg(`לא הצלחתי לחשב ק״מ (${bad}). הקלד ק״מ.`,'bad');
+  }finally{clearTimeout(tm);if(job===gJob)kmBusy=false}
+}
+/* when an address changed: the map, and the km when both are there */
+function autoRoute(){
+  const f=$('from').value.trim(),t=$('to').value.trim(),p=f&&t?f+'|'+t:'';
+  if(p===lastPair)return;
+  lastPair=p;cancelKm();showMap(f,t);
+  if(!p)return;
+  if(S.kmode==='google')googleKm(f,t);else scriptKm(f,t);
+}
 async function googleKm(f,t){
-  const job=++gJob;
-  if(!S.gkey){msg('חסר מפתח Google API (הגדרות ← מצב חישוב ק״מ). בינתיים: הקלד ק״מ או העלה צילום מסך של המסלול.','bad');return}
-  msg('מחשב את הק״מ בגוגל...');
+  const job=++gJob;$('dist').value='';render();
+  if(!S.gkey){msg('חסר מפתח Google API (הגדרות ← מצב חישוב ק״מ). בינתיים: הקלד ק״מ.','bad');return}
+  kmBusy=true;msg('מחשב את הק״מ בגוגל...');
   try{
     const r=await fetch('https://routes.googleapis.com/directions/v2:computeRoutes',{method:'POST',
       headers:{'Content-Type':'application/json','X-Goog-Api-Key':S.gkey,'X-Goog-FieldMask':'routes.distanceMeters,routes.duration'},
@@ -558,63 +580,21 @@ async function googleKm(f,t){
     if(min)msg($('routeMsg').textContent.replace('. אפשר',`, כ־${min} דקות נסיעה. אפשר`),'ok');
   }catch(e){
     if(job!==gJob)return;
-    msg(`לא הצלחתי לחשב בגוגל (${e.message&&/[א-ת]/.test(e.message)?e.message:'אין חיבור'}). בינתיים: הקלד ק״מ או העלה צילום מסך של המסלול.`,'bad');
-  }
+    msg(`לא הצלחתי לחשב בגוגל (${e.message&&/[א-ת]/.test(e.message)?e.message:'אין חיבור'}). בינתיים: הקלד ק״מ.`,'bad');
+  }finally{if(job===gJob)kmBusy=false}
 }
-/* the picture from the gallery replaces the map; the kilometres are read from it on the phone (Tesseract) */
-let shot=null; // {blob, url, link}
-function showShot(blob){
-  const f=$('from').value.trim(),t=$('to').value.trim();
-  if(shot&&shot.url)URL.revokeObjectURL(shot.url);
-  shot={blob,url:URL.createObjectURL(blob),link:f&&t?routeLink(f,t):''};
-  $('shotImg').src=shot.url;
-  const a=$('shotLink');a.hidden=!shot.link;a.href=shot.link||'#';a.textContent=shot.link?'🔗 המסלול בגוגל מפות':'';
-  $('shot').hidden=false;$('gframe').hidden=true;$('gframe').removeAttribute('src');
-}
-let tessP=null;
-function loadTess(){
-  if(!tessP)tessP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=()=>res(window.Tesseract);s.onerror=()=>{tessP=null;rej(new Error('load'))};document.head.appendChild(s)});
-  return tessP;
-}
-/* every distance in the picture: "23 ק״מ", "23 ק"מ", "23.4 km", "800 מטר" / "800 m" (metres become km) */
-function distsFrom(text){
-  const t=text.replace(/[״”“'׳]/g,'"').replace(/(\d),(\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2');
-  const re=/(\d+(?:\.\d+)?)\s*(ק\s*"\s*מ|קמ|km\b|KM\b|Km\b|מטר|מ'|m\b)/g;let m;const out=[];
-  while((m=re.exec(t))){let v=parseFloat(m[1]);if(/מטר|מ'|^m$/.test(m[2]))v=v/1000;v=Math.round(v*10)/10;if(v>0&&!out.includes(v))out.push(v)}
-  return out;
-}
-const kmFrom=text=>{const d=distsFrom(text);return d.length?d[0]:null};
 function setKm(km,from){
   const d=S.unit==='km'?km:km/1.609344;
   $('dist').value=Math.round(d*10)/10;flash('dist');render();
   msg(`${from}: ${km} ק״מ${S.unit==='mi'?` (${Math.round(d*10)/10} מייל)`:''}. אפשר לתקן בשדה.`,'ok');
 }
-async function readKm(blob){
-  $('kmPick').hidden=true;$('kmPick').innerHTML='';
-  msg('קורא את התמונה...');
-  try{
-    const T=await loadTess();
-    const r=await T.recognize(blob,'heb+eng');
-    const ds=distsFrom(r.data.text||'');
-    if(!ds.length){msg('לא מצאתי מרחק בתמונה (למשל ״23 ק״מ״). הקלד את הק״מ בשדה.','bad');$('dist').focus();return}
-    if(ds.length===1){setKm(ds[0],'נקרא מהתמונה');return}
-    // several routes in the picture: the driver taps the one he took
-    const box=$('kmPick');box.innerHTML='<p>מצאתי כמה מסלולים. באיזה נסעת?</p>';
-    ds.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=v+' ק״מ';b.onclick=()=>{box.hidden=true;setKm(v,'נבחר מהתמונה')};box.appendChild(b)});
-    box.hidden=false;msg('בחר את המסלול שנסעת בו.');
-  }catch(e){msg('לא הצלחתי לקרוא את התמונה. הקלד את הק״מ בשדה.','bad')}
-}
-$('shotFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;showShot(f);readKm(f)};
-/* pictures are kept in the phone's database (they are too big for the normal storage), by the tow job's id */
+/* route pictures saved with older tow jobs (before 1.0.2) are still shown in the history */
 const shots={
   db:null,
   open(){return this.db||(this.db=new Promise((res,rej)=>{const q=indexedDB.open('towJobs',1);q.onupgradeneeded=()=>q.result.createObjectStore('shots');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))},
-  async put(id,blob){const d=await this.open();return new Promise((res,rej)=>{const tx=d.transaction('shots','readwrite');tx.objectStore('shots').put(blob,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})},
   async get(id){const d=await this.open();return new Promise(res=>{const q=d.transaction('shots').objectStore('shots').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})},
   async del(id){const d=await this.open();return new Promise(res=>{const tx=d.transaction('shots','readwrite');tx.objectStore('shots').delete(id);tx.oncomplete=res;tx.onerror=res})}
 };
-$('calcRoute').onclick=routeNow;
-
 /* ---------- address suggestions ----------
    1. while typing: the official Israeli street list (streets.json, from data.gov.il), searched on the phone
    2. with a house number, or when the list finds nothing: Mo's free Google Apps Script checks the full address (✓) */
@@ -677,7 +657,7 @@ function suggestOn(id){
     list.slice(0,5).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=(x.ok?'✓ ':'')+x.t;
       b.onmousedown=e=>e.preventDefault(); // the field keeps the keyboard, the list stays until the tap is done
       b.onclick=()=>{hide();inp.value=x.t;render();
-        if(x.street&&!x.num){inp.focus();inp.setSelectionRange(x.street.length,x.street.length)} // ready for the house number
+        if(x.street&&!x.num){inp.focus();inp.setSelectionRange(x.street.length,x.street.length);tm=setTimeout(autoRoute,2500)} // ready for the house number; without one the map still updates
         else{inp.blur();inp.dispatchEvent(new Event('change'))}};
       box.appendChild(b)});
     const opening=box.hidden&&list.length;box.hidden=!list.length;
@@ -703,13 +683,74 @@ function suggestOn(id){
 }
 suggestOn('from');suggestOn('to');
 
+/* ---------- car number -> model: the Ministry of Transport lists on data.gov.il (free, no key) ---------- */
+const GOV='https://data.gov.il/api/3/action/datastore_search';
+const CARS='053cea08-09bc-40ec-8f7a-156f0677aff3'; // active private and commercial cars
+const CARS2=['f6efe89a-fb3d-43a4-bb61-9bf12a9b9099','6f6acd03-f351-4a8f-8ecf-df792f4f573a', // not active
+  'cd3acc5c-03c3-4c89-9c54-d40f93c0d790','bf9df4e2-d90d-4c0a-a400-19e15af8e95f', // over 3.5 ton, motorcycles
+  '03adc637-b6fe-402b-9937-7c3d3afc9140','cf29862d-ca25-4691-84f6-1be60dcb4a1e', // personal import, public vehicles
+  '851ecab1-0622-4dbe-a6c7-f950cf82abf9','4e6b9724-4c1e-43f0-909a-154d4cc4e046','ec8cbc34-72e1-4b69-9c48-22821ba0bd6c']; // off the road
+const OLD=new Set(CARS2.slice(-2)); // these two write the number as 8 digits with zeros in front
+const EN_MAKE=/^(?:MAZDA|TOYOTA|HYUNDAI|KIA|HONDA|NISSAN|SUZUKI|SUBARU|MITSUBISHI|SKODA|SEAT|CUPRA|RENAULT|PEUGEOT|CITROEN|FIAT|FORD|OPEL|VOLKSWAGEN|VW|VOLVO|CHEVROLET|DACIA|DAIHATSU|ISUZU|LEXUS|AUDI|BMW|MERCEDES(?:[ -]BENZ)?|TESLA|CHERY|GEELY|BYD|MG|JEEP)(?:\s+(?=\S)|(?=\d))/i;
+let makesP=null;
+const loadMakes=()=>makesP||(makesP=fetch('makes.json?v='+APP_VERSION).then(r=>r.json()).catch(()=>{makesP=null;return{}}));
+async function carIn(res,num){
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
+  try{
+    const r=await fetch(GOV+'?resource_id='+res+'&limit=1&filters='+encodeURIComponent(JSON.stringify({mispar_rechev:OLD.has(res)?num.padStart(8,'0'):String(+num)})),{signal:ac.signal});
+    const j=await r.json();if(!j.success)throw new Error('gov');
+    return j.result.records[0]||null;
+  }finally{clearTimeout(tm)}
+}
+/* -> "מזדה 3 (2019)", or null when the number is not in any list; throws when the lists could not be checked */
+async function findCar(num){
+  const mk=loadMakes();
+  let c=await carIn(CARS,num);
+  if(!c){
+    const all=await Promise.allSettled(CARS2.map(r=>carIn(r,num)));
+    const hit=all.find(x=>x.value);
+    if(hit)c=hit.value;else if(all.some(x=>x.status==='rejected'))throw new Error('gov');else return null;
+  }
+  const tidy=s=>String(s||'').replace(/_+/g,' ').replace(/\s+/g,' ').trim();
+  const make=tidy((await mk)[String(+c.tozeret_cd)]||c.tozeret_nm),full=tidy(c.kinuy_mishari)||tidy(c.degem_nm),model=full.startsWith(make+' ')?full.slice(make.length+1):full,year=+c.shnat_yitzur||0;
+  return[make,model.replace(EN_MAKE,''),year?`(${year})`:''].filter(Boolean).join(' ')||null;
+}
+let carJob=0,carBusy=false,carFor='',modelAuto=true,carTm=null; // modelAuto: the model was not typed or said by the driver
+function carMsg(t,cls,use){
+  const e=$('carMsg');e.textContent=t;e.className='note'+(cls?' '+cls:'');e.hidden=!t;
+  if(use){const b=document.createElement('button');b.type='button';b.className='btn use';b.textContent='השתמש בזה';b.onclick=()=>{$('model').value=use;modelAuto=true;flash('model');carMsg('')};e.append(' ',b)}
+}
+/* returns true when the model field was filled from the list */
+async function lookupCar(){
+  clearTimeout(carTm);
+  const num=$('plate').value.replace(/\D/g,'');
+  if(num===carFor)return false;
+  const job=++carJob;carFor=num;carBusy=false;
+  if(modelAuto)$('model').value=''; // the model of the previous number must not stay
+  if(num.length<5||num.length>8){carMsg(num?'מספר רכב הוא 7 או 8 ספרות.':'','bad');return false}
+  carBusy=true;carMsg('מחפש את הרכב...');
+  try{
+    const car=await findCar(num);
+    if(job!==carJob)return false;
+    if(!car){carMsg('הרכב לא נמצא. הקלד את הדגם.','bad');return false}
+    if(!modelAuto&&$('model').value.trim()){if($('model').value.trim()===car)carMsg('');else carMsg('משרד התחבורה: '+car,'',car);return false}
+    $('model').value=car;modelAuto=true;flash('model');carMsg('נמצא במשרד התחבורה. אפשר לתקן.','ok');return true;
+  }catch(e){
+    if(job===carJob){carMsg('לא הצלחתי לבדוק את המספר. הקלד את הדגם.','bad')}
+    return false;
+  }finally{if(job===carJob)carBusy=false}
+}
+$('plate').addEventListener('input',()=>{clearTimeout(carTm);if(/^\d{7,8}$/.test($('plate').value.replace(/\D/g,'')))carTm=setTimeout(lookupCar,700)});
+['change','blur'].forEach(ev=>$('plate').addEventListener(ev,()=>{const d=$('plate').value.replace(/\D/g,'');if(d.length===7||d.length===8)$('plate').value=parsePlate(d);lookupCar()}));
+$('model').addEventListener('input',()=>{modelAuto=!$('model').value.trim()});
+
 /* ---------- settings + history ---------- */
 function renderSettings(){
   $('s-unit').value=S.unit;$('s-base').value=S.base;$('s-incl').value=S.incl;$('s-extra').value=S.extra;
   $('s-incl-l').textContent=`כלול במחיר (${uName()})`;$('s-extra-l').textContent=`מחיר לכל ${uName()} נוסף (₪)`;
   $('s-sil').value=S.silence;$('silVal').textContent=S.silence;
-  $(S.kmode==='google'?'km2':'km1').checked=true;$('s-gkey').value=S.gkey||'';
-  $('kmModeSub').textContent=S.kmode==='google'?'גוגל אוטומטי':'צילום מסך';
+  $(S.kmode==='google'?'km2':'km0').checked=true;$('s-gkey').value=S.gkey||'';
+  $('kmModeSub').textContent=S.kmode==='google'?'גוגל עם מפתח':'אוטומטי חינם';
 }
 function renderJobs(){
   const el=$('jobs');el.innerHTML='';
@@ -741,7 +782,7 @@ function show(v){
   $('bar').hidden=v==='new';
   $('barTitle').textContent={menu:'הגדרות',list:'היסטוריה',set:'מחירון',voice:'הקלטה קולית',km:'מצב חישוב ק״מ'}[v]||'';
   $('backTxt').textContent=v==='menu'?'לגרירה חדשה':'הגדרות';
-  if(v==='list')renderJobs();if(v==='set'||v==='voice'||v==='km')renderSettings();
+  if(v==='list')renderJobs();if(v!=='list'&&v!=='new')renderSettings();
   window.scrollTo(0,0);
 }
 $('gear').onclick=()=>show(cur==='new'?'menu':'new');
@@ -754,30 +795,32 @@ document.querySelectorAll('.mi').forEach(b=>b.onclick=()=>show(b.dataset.go));
 }));
 document.querySelectorAll('input[name=kmode]').forEach(r=>r.addEventListener('change',()=>{S.kmode=document.querySelector('input[name=kmode]:checked').value;saveS();renderSettings()}));
 $('s-gkey').addEventListener('input',()=>{S.gkey=$('s-gkey').value.trim();saveS()});
-/* Google automatic: as soon as both addresses are filled (typed), the km are calculated */
-let lastPair='';
-['from','to'].forEach(id=>$(id).addEventListener('change',()=>{const f=$('from').value.trim(),t=$('to').value.trim(),p=f+'|'+t;if(S.kmode==='google'&&f&&t&&p!==lastPair){lastPair=p;routeNow()}}));
+/* automatic: as soon as both addresses are filled, the km are calculated */
+['from','to'].forEach(id=>['change','blur'].forEach(ev=>$(id).addEventListener(ev,autoRoute)));
+$('dist').addEventListener('input',()=>{if(kmBusy)msg('הק״מ הוקלדו ביד.');cancelKm()}); // typed by hand: the automatic answer does not overwrite it
 $('s-sil').addEventListener('input',()=>{S.silence=+$('s-sil').value;$('silVal').textContent=S.silence;saveS()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('save').onclick=()=>{
+  autoRoute();if(kmBusy){toast('רגע, מחשב ק״מ...');return}
+  if(carFor!==$('plate').value.replace(/\D/g,''))lookupCar();if(carBusy){toast('רגע, מחפש את הרכב...');return}
   const c=calc($('dist').value);
   const id=Date.now(),f=$('from').value.trim(),t=$('to').value.trim();
   const job={id,date:$('date').value,plate:$('plate').value.trim(),model:$('model').value.trim(),
     type:document.querySelector('input[name=type]:checked').value,from:f,to:t,
     dist:+$('dist').value||0,unit:S.unit,total:c.total,routeLink:f&&t?routeLink(f,t):''};
-  if(shot){job.shot=true;shots.put(id,shot.blob).catch(()=>toast('התמונה לא נשמרה'))}
   jobs.push(job);
   store.set('tow.jobs',jobs);
   ['plate','model','from','to','dist'].forEach(id=>$(id).value='');lastPair='';
-  $('gframe').hidden=true;$('gframe').removeAttribute('src');$('shot').hidden=true;shot=null;
-  msg('הקלד שתי כתובות ולחץ ״הצג מסלול״.');render();
+  showMap();cancelKm();carJob++;carFor='';modelAuto=true;carMsg('');
+  msg('מלא שתי כתובות והק״מ יתמלאו לבד.');render();
   toast('נשמר');
 };
 // example filled form
 $('date').value=iso(new Date());
 $('plate').value='62-418-33';$('model').value='מאזדה 3';
 $('from').value='קרני שומרון, הברוש 9';$('to').value='אריאל, אזור התעשייה';$('dist').value=18;
-render();
+lastPair=$('from').value+'|'+$('to').value;carFor=$('plate').value.replace(/\D/g,'');
+showMap($('from').value,$('to').value);render();
 </script>
 
 </body>

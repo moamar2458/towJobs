@@ -1,17 +1,33 @@
 /**
- * towJobs - address suggestions, free, with the Google Maps service built into Apps Script.
+ * towJobs - address suggestions and driving distance, free, with the Google Maps service built into Apps Script.
  * Deploy as a web app: Execute as "Me", Who has access "Anyone".
- * Call: <web app URL>?q=<text typed so far>   ->   {ok, q, results:[{address, partial, types}]} (up to 5)
+ * 1. Suggestions: <web app URL>?q=<text typed so far>
+ *      -> {ok, q, results:[{address, partial, types}]} (up to 5)
+ * 2. Distance:    <web app URL>?action=km&from=<address>&to=<address>
+ *      -> {ok, km, minutes, from, to, partial}   (from / to: the addresses as Google understood them)
  */
 function doGet(e) {
-  var q = String((e && e.parameter && e.parameter.q) || '').trim().slice(0, 120);
+  var p = (e && e.parameter) || {};
   var out;
-  try {
-    out = { ok: true, q: q, results: q.length < 2 ? [] : suggest(q) };
-  } catch (err) {
-    out = { ok: false, q: q, error: String((err && err.message) || err) };
+  if (p.action === 'km') {
+    try {
+      out = distance(clean(p.from), clean(p.to));
+    } catch (err) {
+      out = { ok: false, error: String((err && err.message) || err) };
+    }
+  } else {
+    var q = clean(p.q);
+    try {
+      out = { ok: true, q: q, results: q.length < 2 ? [] : suggest(q) };
+    } catch (err) {
+      out = { ok: false, q: q, error: String((err && err.message) || err) };
+    }
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function clean(s) {
+  return String(s || '').trim().slice(0, 120);
 }
 
 function suggest(q) {
@@ -29,4 +45,28 @@ function suggest(q) {
   });
   if (useCache) cache.put(key, JSON.stringify(list), 21600);
   return list;
+}
+
+function distance(from, to) {
+  if (!from || !to) throw new Error('MISSING_ADDRESS');
+  var cache = CacheService.getScriptCache();
+  var key = 'k1:' + Utilities.base64EncodeWebSafe(
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, from + '\n' + to, Utilities.Charset.UTF_8));
+  var hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+
+  var r = Maps.newDirectionFinder().setOrigin(from).setDestination(to)
+    .setMode(Maps.DirectionFinder.Mode.DRIVING).setLanguage('he').setRegion('il').getDirections();
+  var leg = r.routes && r.routes[0] && r.routes[0].legs && r.routes[0].legs[0];
+  if (!leg) throw new Error(r.status && r.status !== 'OK' ? r.status : 'ZERO_RESULTS');
+  var out = {
+    ok: true,
+    km: Math.round(leg.distance.value / 100) / 10,
+    minutes: Math.round(leg.duration.value / 60),
+    from: leg.start_address,
+    to: leg.end_address,
+    partial: (r.geocoded_waypoints || []).some(function (w) { return !!w.partial_match; })
+  };
+  cache.put(key, JSON.stringify(out), 21600);
+  return out;
 }
