@@ -4,7 +4,8 @@
  * 1. Suggestions: <web app URL>?q=<text typed so far>
  *      -> {ok, q, results:[{address, partial, types}]} (up to 5)
  * 2. Distance:    <web app URL>?action=km&from=<address>&to=<address>
- *      -> {ok, km, minutes, from, to, partial}   (from / to: the addresses as Google understood them)
+ *      -> {ok, km, minutes, routes:[{km, minutes, name}], from, to, partial}
+ *      (km / minutes: Google's first choice; routes: all the roads it offers; from / to: the addresses as Google understood them)
  */
 function doGet(e) {
   var p = (e && e.parameter) || {};
@@ -50,19 +51,29 @@ function suggest(q) {
 function distance(from, to) {
   if (!from || !to) throw new Error('MISSING_ADDRESS');
   var cache = CacheService.getScriptCache();
-  var key = 'k1:' + Utilities.base64EncodeWebSafe(
+  var key = 'k2:' + Utilities.base64EncodeWebSafe(
     Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, from + '\n' + to, Utilities.Charset.UTF_8));
   var hit = cache.get(key);
   if (hit) return JSON.parse(hit);
 
   var r = Maps.newDirectionFinder().setOrigin(from).setDestination(to)
-    .setMode(Maps.DirectionFinder.Mode.DRIVING).setLanguage('he').setRegion('il').getDirections();
-  var leg = r.routes && r.routes[0] && r.routes[0].legs && r.routes[0].legs[0];
+    .setMode(Maps.DirectionFinder.Mode.DRIVING).setLanguage('he').setRegion('il')
+    .setAlternatives(true).getDirections();
+  var found = (r.routes || []).filter(function (x) { return x.legs && x.legs[0]; });
+  var leg = found[0] && found[0].legs[0];
   if (!leg) throw new Error(r.status && r.status !== 'OK' ? r.status : 'ZERO_RESULTS');
+  var routes = found.map(function (x) {
+    return {
+      km: Math.round(x.legs[0].distance.value / 100) / 10,
+      minutes: Math.round(x.legs[0].duration.value / 60),
+      name: x.summary || ''
+    };
+  });
   var out = {
     ok: true,
-    km: Math.round(leg.distance.value / 100) / 10,
-    minutes: Math.round(leg.duration.value / 60),
+    km: routes[0].km,
+    minutes: routes[0].minutes,
+    routes: routes,
     from: leg.start_address,
     to: leg.end_address,
     partial: (r.geocoded_waypoints || []).some(function (w) { return !!w.partial_match; })

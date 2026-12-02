@@ -87,6 +87,10 @@ input.flash{animation:flash 1.2s ease-out}
 .sug{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:-6px}
 .sug button{display:block;width:100%;min-height:44px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;text-align:right;cursor:pointer;overflow-wrap:anywhere}
 .sug button:last-child{border-bottom:0}.sug button:hover,.sug button:active{background:var(--chip)}
+.roads{display:grid;gap:8px}.roads p{margin:0;font-size:.9rem;color:var(--muted)}
+.roads button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;text-align:right;cursor:pointer}
+.roads button[aria-pressed=true]{border-color:var(--accent);background:var(--chip)}
+.roads b{display:block;font-family:var(--display)}.roads small{color:var(--muted);overflow-wrap:anywhere}.roads .pr{font:700 1.05rem var(--display);white-space:nowrap}
 .use{padding:6px 10px;font-size:.85rem}
 .ver{text-align:center;font-size:.75rem;color:var(--muted);margin:0}
 .maps{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -216,6 +220,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
         <a class="btn" id="gmap" href="https://www.google.com/maps" target="_blank" rel="noopener">פתח בגוגל מפות</a>
       </div>
       <p class="note" id="routeMsg">מלא שתי כתובות והק״מ יתמלאו לבד. אפשר גם להקליד ק״מ ביד.</p>
+      <div class="roads" id="roads" hidden></div>
       <iframe id="gframe" class="gframe" title="מסלול בגוגל מפות" referrerpolicy="no-referrer-when-downgrade"></iframe>
       <label><span id="distLabel">סה״כ ק״מ</span><input type="number" id="dist" min="0" step="0.1" inputmode="decimal"></label>
     </section>
@@ -312,7 +317,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 <div class="toast" id="toast" hidden>נשמר</div>
 
 <script>
-const APP_VERSION='1.0.2';
+const APP_VERSION='1.0.3';
 const $=id=>document.getElementById(id);
 $('ver').textContent='גרסה '+APP_VERSION;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -538,6 +543,22 @@ let gJob=0;
 /* "אוטומטי חינם": the distance from Mo's free Google Apps Script */
 let lastPair='',kmBusy=false;
 const cancelKm=()=>{gJob++;kmBusy=false};
+/* Google offers more than one road: the driver taps the one he drove; the first (fastest) is chosen until then */
+function showRoads(list){
+  const box=$('roads'),seen=new Set();box.innerHTML='';
+  list=(list||[]).filter(r=>r.km>0&&!seen.has(r.km+'|'+r.name)&&seen.add(r.km+'|'+r.name));
+  box.hidden=list.length<2;if(box.hidden)return;
+  const h=document.createElement('p');h.textContent='באיזו דרך נסעת?';box.appendChild(h);
+  list.forEach((r,i)=>{
+    const d=Math.round((S.unit==='km'?r.km:r.km/1.609344)*10)/10;
+    const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(i===0));
+    b.innerHTML='<span><b></b><small></small></span><span class="pr"></span>';
+    b.querySelector('b').textContent=`${d} ${uName()} · ${r.minutes} דקות`;b.querySelector('small').textContent=r.name?'דרך '+r.name.replace(/^דרך\s+/,''):'';
+    b.querySelector('.pr').textContent=money(calc(d).total);
+    b.onclick=()=>{cancelKm();noRoad();b.setAttribute('aria-pressed','true');setKm(r.km,'הדרך שבחרת')};
+    box.appendChild(b)});
+}
+const noRoad=()=>$('roads').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
 async function scriptKm(f,t){
   const job=++gJob,ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
   kmBusy=true;$('dist').value='';render(); // km of the previous addresses must not stay in the price
@@ -547,7 +568,7 @@ async function scriptKm(f,t){
     const j=await(await fetch(GEO_URL+'?action=km&from='+encodeURIComponent(f)+'&to='+encodeURIComponent(t),{signal:ac.signal})).json();
     if(job!==gJob)return;
     if(!j.ok||!(j.km>=0)){bad=/NOT_FOUND|ZERO_RESULTS/.test(j.error||'')?'גוגל לא מצא מסלול בין הכתובות':/too many|LIMIT/i.test(j.error||'')?'נגמרו החישובים החינמיים להיום':'שגיאה בחישוב';throw new Error(j.error||'no km')}
-    setKm(j.km,'מגוגל');
+    setKm(j.km,'מגוגל');showRoads(j.routes);
     if(j.minutes)msg($('routeMsg').textContent.replace('. אפשר',`, כ־${j.minutes} דקות נסיעה. אפשר`),'ok');
     if(j.partial)msg(`${j.km} ק״מ, אבל גוגל לא בטוח בכתובת. הוא חישב: ${j.from} ← ${j.to}. בדוק שזה נכון.`,'bad');
   }catch(e){
@@ -558,7 +579,7 @@ async function scriptKm(f,t){
 function autoRoute(){
   const f=$('from').value.trim(),t=$('to').value.trim(),p=f&&t?f+'|'+t:'';
   if(p===lastPair)return;
-  lastPair=p;cancelKm();showMap(f,t);
+  lastPair=p;cancelKm();showRoads();showMap(f,t);
   if(!p)return;
   if(S.kmode==='google')googleKm(f,t);else scriptKm(f,t);
 }
@@ -797,7 +818,7 @@ document.querySelectorAll('input[name=kmode]').forEach(r=>r.addEventListener('ch
 $('s-gkey').addEventListener('input',()=>{S.gkey=$('s-gkey').value.trim();saveS()});
 /* automatic: as soon as both addresses are filled, the km are calculated */
 ['from','to'].forEach(id=>['change','blur'].forEach(ev=>$(id).addEventListener(ev,autoRoute)));
-$('dist').addEventListener('input',()=>{if(kmBusy)msg('הק״מ הוקלדו ביד.');cancelKm()}); // typed by hand: the automatic answer does not overwrite it
+$('dist').addEventListener('input',()=>{msg('הק״מ הוקלדו ביד.');cancelKm();noRoad()}); // typed by hand: the automatic answer does not overwrite it
 $('s-sil').addEventListener('input',()=>{S.silence=+$('s-sil').value;$('silVal').textContent=S.silence;saveS()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('save').onclick=()=>{
@@ -811,7 +832,7 @@ $('save').onclick=()=>{
   jobs.push(job);
   store.set('tow.jobs',jobs);
   ['plate','model','from','to','dist'].forEach(id=>$(id).value='');lastPair='';
-  showMap();cancelKm();carJob++;carFor='';modelAuto=true;carMsg('');
+  showMap();showRoads();cancelKm();carJob++;carFor='';modelAuto=true;carMsg('');
   msg('מלא שתי כתובות והק״מ יתמלאו לבד.');render();
   toast('נשמר');
 };
