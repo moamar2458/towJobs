@@ -84,6 +84,10 @@ input.flash{animation:flash 1.2s ease-out}
 .types small{display:block;font-weight:400;font-size:.75rem;opacity:.8}
 
 .route{display:grid;gap:10px}
+.sug{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:-6px}
+.sug button{display:block;width:100%;min-height:44px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;text-align:right;cursor:pointer;overflow-wrap:anywhere}
+.sug button:last-child{border-bottom:0}.sug button:hover,.sug button:active{background:var(--chip)}
+.ver{text-align:center;font-size:.75rem;color:var(--muted);margin:0}
 .maps{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn{font:700 .95rem var(--display);border-radius:10px;padding:11px 14px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.acc{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -156,7 +160,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 </head>
 <body>
 <header class="top"><div class="bsd">בס״ד</div><div class="in">
-  <div><h1>יומן גרירות</h1><p class="sub">דוגמה · גרסה 1.0</p></div>
+  <div><h1>יומן גרירות</h1><p class="sub">דוגמה</p></div>
   <button class="gear" id="gear" aria-label="הגדרות"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 
@@ -205,8 +209,10 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 
     <section class="card route">
       <p class="sec-label">מסלול</p>
-      <label>מאיפה לוקחים<input id="from" placeholder="כתובת איסוף"></label>
-      <label>לאן מביאים<input id="to" placeholder="כתובת יעד"></label>
+      <label>מאיפה לוקחים<input id="from" placeholder="כתובת איסוף" autocomplete="off"></label>
+      <div class="sug" id="fromSug" hidden></div>
+      <label>לאן מביאים<input id="to" placeholder="כתובת יעד" autocomplete="off"></label>
+      <div class="sug" id="toSug" hidden></div>
       <div class="maps">
         <button type="button" class="btn acc" id="calcRoute">הצג מסלול</button>
         <a class="btn" id="gmap" href="https://www.google.com/maps" target="_blank" rel="noopener">פתח בגוגל מפות</a>
@@ -226,6 +232,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
       <div class="big"><span>סה״כ לגרירה</span><b id="v-total"></b></div>
     </div>
     <button class="btn primary" id="save">שמור גרירה</button>
+    <p class="ver" id="ver"></p>
   </div>
 
   <!-- HISTORY -->
@@ -310,7 +317,9 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 <div class="toast" id="toast" hidden>נשמר</div>
 
 <script>
+const APP_VERSION='1.0.1';
 const $=id=>document.getElementById(id);
+$('ver').textContent='גרסה '+APP_VERSION;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let S=Object.assign({unit:'km',base:300,incl:10,extra:10,silence:3,kmode:'shot',gkey:''},store.get('tow.settings2',{}));
 const sampleJobs=[
@@ -606,6 +615,94 @@ const shots={
 };
 $('calcRoute').onclick=routeNow;
 
+/* ---------- address suggestions ----------
+   1. while typing: the official Israeli street list (streets.json, from data.gov.il), searched on the phone
+   2. with a house number, or when the list finds nothing: Mo's free Google Apps Script checks the full address (✓) */
+const GEO_URL='https://script.google.com/macros/s/AKfycbyElhearwPFurIwALr-fYBn4cloZ4ZBUSiy4ySMrHLuARvUo_Z2a_LDttfBKYaNds0p/exec';
+const norm=s=>s.replace(/["'״׳`’”“]/g,'').replace(/[^א-תA-Za-z0-9]+/g,' ').replace(/וו/g,'ו').replace(/יי/g,'י').trim().toLowerCase();
+const noHe=w=>w.length>3&&w[0]==='ה'?w.slice(1):w;
+let stP=null;
+function loadStreets(){
+  if(!stP)stP=fetch('streets.json?v='+APP_VERSION).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+    const rows=[],towns=new Set();
+    for(const [city,list] of Object.entries(j)){
+      const c=norm(city).split(' '),show=city.replace(/ - /g,'-');towns.add(c.join(' '));
+      rows.push({city:show,street:'',c,s:[],size:list.length});
+      for(const st of list)rows.push({city:show,street:st,c,s:norm(st).split(' '),size:list.length});
+    }
+    return{rows,towns};
+  }).catch(e=>{stP=null;throw e});
+  return stP;
+}
+/* "קרני שומרון הברוש 9" -> words + house number (the last number, when there are words too) */
+function splitAddr(q){
+  let w=norm(q).split(' ').filter(x=>x&&!/^(רחוב|רח)$/.test(x)),num='';
+  for(let i=w.length-1;i>0;i--)if(/^\d{1,3}[א-ת]?$/.test(w[i])){num=w[i];w.splice(i,1);break}
+  return{w,num};
+}
+function searchStreets(D,q){
+  const{w,num}=splitAddr(q);if(!w.length)return[];
+  const hit=(list,x)=>{let b=0;for(const y of list){if(y===x)return 3;if(noHe(y)===noHe(x))b=Math.max(b,2);else if(y.startsWith(x)||noHe(y).startsWith(x))b=Math.max(b,1)}return b};
+  const out=[];
+  for(const r of D.rows){
+    if(num&&!r.street)continue;
+    let sc=0,inS=0,inC=0,ok=true;
+    for(const x of w){const a=hit(r.s,x),b=hit(r.c,x);if(!a&&!b){ok=false;break}sc+=Math.max(a,b);if(a)inS++;if(b)inC++}
+    if(!ok||(r.street&&!inS&&inC<w.length))continue;
+    // a town first when only its name was typed; then exact words, streets starting with the text, short names, big towns
+    if(!r.street)sc+=4;else if(inC===w.length)sc-=1;
+    if(r.s.length&&w.some(x=>r.s[0].startsWith(x)||noHe(r.s[0]).startsWith(x)))sc+=1;
+    out.push({r,sc:sc*10-r.s.length*2+Math.min(9,Math.log2(1+r.size))});
+  }
+  out.sort((a,b)=>b.sc-a.sc);
+  const seen=new Set(),res=[];
+  for(const{r}of out){const t=r.street?r.street+(num?' '+num:'')+', '+r.city:r.city;if(seen.has(t))continue;seen.add(t);res.push({t,street:r.street,num});if(res.length===5)break}
+  return res;
+}
+/* Google's answers: only full matches in Israel and Judea & Samaria */
+async function askGoogle(q,towns){
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
+  try{
+    const j=await(await fetch(GEO_URL+'?q='+encodeURIComponent(q),{signal:ac.signal})).json();
+    return(j.results||[]).filter(r=>!r.partial).map(r=>{
+      const il=/,\s*ישראל$/.test(r.address),p=r.address.replace(/,\s*ישראל$/,'').split(',').map(x=>x.trim()).filter(x=>!/^\d{7}$/.test(x));
+      return il||(towns&&towns.has(norm(p[p.length-1])))?{t:p.join(', '),ok:true}:null}).filter(Boolean);
+  }catch(e){return[]}finally{clearTimeout(tm)}
+}
+function suggestOn(id){
+  const inp=$(id),box=$(id+'Sug');let job=0,tm=null;
+  const hide=()=>{job++;clearTimeout(tm);box.hidden=true;box.innerHTML=''};
+  const draw=list=>{
+    box.innerHTML='';
+    list.slice(0,5).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=(x.ok?'✓ ':'')+x.t;
+      b.onmousedown=e=>e.preventDefault(); // the field keeps the keyboard, the list stays until the tap is done
+      b.onclick=()=>{hide();inp.value=x.t;render();
+        if(x.street&&!x.num){inp.focus();inp.setSelectionRange(x.street.length,x.street.length)} // ready for the house number
+        else{inp.blur();inp.dispatchEvent(new Event('change'))}};
+      box.appendChild(b)});
+    const opening=box.hidden&&list.length;box.hidden=!list.length;
+    if(opening){const l=inp.closest('label');if(l.getBoundingClientRect().top>90)window.scrollBy(0,l.getBoundingClientRect().top-16)} // above the phone's keyboard
+  };
+  inp.addEventListener('focus',()=>loadStreets().catch(()=>{}));
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==inp&&!box.contains(document.activeElement))hide()},150));
+  inp.addEventListener('input',async()=>{
+    const q=inp.value.trim(),me=++job;clearTimeout(tm);
+    if(q.replace(/\s/g,'').length<2){hide();return}
+    let D=null;try{D=await loadStreets()}catch(e){}
+    if(me!==job)return;
+    const local=D?searchStreets(D,q):[];draw(local);
+    const num=splitAddr(q).num;
+    if(local.length&&!num)return;
+    tm=setTimeout(async()=>{
+      const g=await askGoogle(local.length?local[0].t:q,D&&D.towns);
+      if(me!==job||!g.length)return;
+      const have=new Set(),all=[...g,...local].filter(x=>{const k=norm(x.t);if(have.has(k))return false;have.add(k);return true});
+      draw(all);
+    },600);
+  });
+}
+suggestOn('from');suggestOn('to');
+
 /* ---------- settings + history ---------- */
 function renderSettings(){
   $('s-unit').value=S.unit;$('s-base').value=S.base;$('s-incl').value=S.incl;$('s-extra').value=S.extra;
@@ -658,7 +755,8 @@ document.querySelectorAll('.mi').forEach(b=>b.onclick=()=>show(b.dataset.go));
 document.querySelectorAll('input[name=kmode]').forEach(r=>r.addEventListener('change',()=>{S.kmode=document.querySelector('input[name=kmode]:checked').value;saveS();renderSettings()}));
 $('s-gkey').addEventListener('input',()=>{S.gkey=$('s-gkey').value.trim();saveS()});
 /* Google automatic: as soon as both addresses are filled (typed), the km are calculated */
-['from','to'].forEach(id=>$(id).addEventListener('change',()=>{if(S.kmode==='google'&&$('from').value.trim()&&$('to').value.trim())routeNow()}));
+let lastPair='';
+['from','to'].forEach(id=>$(id).addEventListener('change',()=>{const f=$('from').value.trim(),t=$('to').value.trim(),p=f+'|'+t;if(S.kmode==='google'&&f&&t&&p!==lastPair){lastPair=p;routeNow()}}));
 $('s-sil').addEventListener('input',()=>{S.silence=+$('s-sil').value;$('silVal').textContent=S.silence;saveS()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('save').onclick=()=>{
@@ -670,7 +768,7 @@ $('save').onclick=()=>{
   if(shot){job.shot=true;shots.put(id,shot.blob).catch(()=>toast('התמונה לא נשמרה'))}
   jobs.push(job);
   store.set('tow.jobs',jobs);
-  ['plate','model','from','to','dist'].forEach(id=>$(id).value='');
+  ['plate','model','from','to','dist'].forEach(id=>$(id).value='');lastPair='';
   $('gframe').hidden=true;$('gframe').removeAttribute('src');$('shot').hidden=true;shot=null;
   msg('הקלד שתי כתובות ולחץ ״הצג מסלול״.');render();
   toast('נשמר');
