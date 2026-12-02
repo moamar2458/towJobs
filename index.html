@@ -123,6 +123,8 @@ input.flash{animation:flash 1.2s ease-out}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .tabs button{min-height:42px;-webkit-tap-highlight-color:transparent;border:0;border-radius:9px;background:none;color:var(--fg);font:600 1rem var(--display);cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.bak{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.bak .btn{position:relative;min-height:44px;font-size:.95rem}.bak .note{grid-column:1/-1;text-align:center}
+input.vh{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .per{display:grid;gap:8px;margin-bottom:12px}
 .perH{background:var(--asphalt);color:var(--asphalt-fg);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
 .perH h2{margin:0;font:700 1.05rem var(--display)}
@@ -321,6 +323,11 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
     <div class="tabs" id="logTabs" role="group" aria-label="תצוגה">
       <button type="button" data-v="day">יומי</button><button type="button" data-v="week">שבועי</button><button type="button" data-v="month">חודשי</button><button type="button" data-v="all">הכל</button>
     </div>
+    <div class="bak">
+      <button type="button" class="btn" id="bakSave">גיבוי לקובץ</button>
+      <label class="btn" tabindex="-1">שחזור מקובץ<input type="file" id="bakFile" accept=".json,application/json,text/plain" class="vh"></label>
+      <p class="note" id="bakNote"></p>
+    </div>
     <div class="jobs" id="jobs"></div>
   </div>
 
@@ -422,7 +429,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 <div class="toast" id="toast" hidden>נשמר</div>
 
 <script>
-const APP_VERSION='1.0.10';
+const APP_VERSION='1.0.11';
 const $=id=>document.getElementById(id);
 $('ver').textContent='גרסה '+APP_VERSION;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -819,6 +826,7 @@ function setKm(km,from){
 const shots={
   db:null,
   open(){return this.db||(this.db=new Promise((res,rej)=>{const q=indexedDB.open('towJobs',1);q.onupgradeneeded=()=>q.result.createObjectStore('shots');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))},
+  async put(id,blob){const d=await this.open();return new Promise((res,rej)=>{const tx=d.transaction('shots','readwrite');tx.objectStore('shots').put(blob,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})},
   async get(id){const d=await this.open();return new Promise(res=>{const q=d.transaction('shots').objectStore('shots').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})},
   async del(id){const d=await this.open();return new Promise(res=>{const tx=d.transaction('shots','readwrite');tx.objectStore('shots').delete(id);tx.oncomplete=res;tx.onerror=res})}
 };
@@ -972,7 +980,7 @@ $('plate').addEventListener('input',()=>{clearTimeout(carTm);if(/^\d{7,8}$/.test
 $('model').addEventListener('input',()=>{modelAuto=!$('model').value.trim()});
 
 /* ---------- the call page: the saved job, ready to send by WhatsApp or email ---------- */
-let callBack='new',mapStale=false;
+let callBack='new',mapStale=false,callJob=null;
 const TYPES={'רגילה':'רגילה','תאונה':'אחרי תאונה','חילוץ':'חילוץ'};
 const jobVia=j=>{if(j.via)return j.via;try{return new URL(j.routeLink).searchParams.get('waypoints')||''}catch(e){return''}};
 const callRows=j=>[['תאריך',(j.date||'').split('-').reverse().join('/')],['מספר רכב',j.plate],['דגם רכב',j.model],['סוג גרירה',TYPES[j.type]||j.type],
@@ -984,7 +992,7 @@ function callText(j,bold){
 /* 050-1234567 -> 972501234567 */
 const waNumber=n=>{n=(n||'').replace(/\D/g,'').replace(/^00/,'');return n.startsWith('0')?'972'+n.slice(1):n};
 function openCall(j,back){
-  callBack=back;
+  callBack=back;callJob=j;
   const dl=$('callRows');dl.innerHTML='';
   callRows(j).forEach(([k,v])=>{const r=document.createElement('div'),a=document.createElement('dt'),c=document.createElement('dd');
     a.textContent=k;c.textContent=v||'—';if(k==='מספר רכב'&&v)c.className='pl';if(k==='מחיר')r.className='sumR';r.append(a,c);dl.appendChild(r)});
@@ -1054,7 +1062,45 @@ function jobCard(j){
   if(j.shot)shots.get(j.id).then(b=>{if(!b)return;const im=document.createElement('img');im.className='shotT';im.alt='תמונת המסלול';im.src=URL.createObjectURL(b);d.querySelector('.r').after(im)});
   return d;
 }
-let cur='new',logY=0;
+/* ---------- backup: all the tows to a file, and back from it (restoring only adds, it never deletes or changes a tow) ---------- */
+const toData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+const fromData=u=>{const m=/^data:(image\/[\w.+-]+);base64,(.+)$/.exec(u||'');return m?new Blob([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],{type:m[1]}):null};
+function backupNote(){const d=dOf(S.lastBackup);$('bakNote').textContent=d?`גיבוי אחרון: ${dm(d)}/${d.getFullYear()}`:'הגרירות שמורות רק בטלפון הזה. כדאי לגבות מדי פעם.'}
+async function backup(){
+  const real=jobs.filter(j=>!j.ex);
+  if(!real.length){toast('אין גרירות לגיבוי');return}
+  const pics={};
+  for(const j of real)if(j.shot)try{const b=await shots.get(j.id);if(b)pics[j.id]=await toData(b)}catch(e){}
+  const name='towJobs-backup-'+iso(new Date())+'.json',text=JSON.stringify({app:'towJobs',format:1,saved:new Date().toISOString(),jobs:real,pics});
+  const done=()=>{S.lastBackup=iso(new Date());saveS();backupNote();toast(real.length===1?'גרירה אחת בגיבוי':real.length+' גרירות בגיבוי')};
+  if(window.matchMedia('(pointer:coarse)').matches&&navigator.canShare){ // phone: save to Files, or send it to yourself
+    const file=new File([text],name,{type:'application/json'});
+    if(navigator.canShare({files:[file]}))try{await navigator.share({files:[file]});done();return}catch(e){if(e.name==='AbortError')return}
+  }
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);done();
+}
+async function restore(file){
+  let b;try{b=JSON.parse(await file.text())}catch(e){}
+  if(!b||b.app!=='towJobs'||!Array.isArray(b.jobs)){alert('זה לא קובץ גיבוי של יומן גרירות.');return}
+  const have=new Set(jobs.map(j=>j.id)),str=x=>x==null?'':String(x),add=[];
+  for(const j of b.jobs){
+    if(!j||!Number.isFinite(j.id)||have.has(j.id))continue;have.add(j.id);
+    const n={...j,dist:+j.dist||0,total:+j.total||0};['date','plate','model','type','from','to','via'].forEach(k=>{if(k in n)n[k]=str(n[k])});
+    if(!/^https:\/\/www\.google\.com\/maps\//.test(str(n.routeLink)))n.routeLink='';
+    add.push(n);
+  }
+  if(!add.length){alert('כל הגרירות שבקובץ כבר נמצאות ביומן.');return}
+  const next=[...jobs,...add];
+  try{localStorage.setItem('tow.jobs',JSON.stringify(next))}catch(e){alert('אין מספיק מקום בטלפון. שום דבר לא השתנה.');return}
+  jobs=next;
+  for(const n of add)if(n.shot)try{const p=fromData(b.pics&&b.pics[n.id]);if(p)await shots.put(n.id,p)}catch(e){}
+  renderJobs();toast(add.length===1?'גרירה אחת שוחזרה':add.length+' גרירות שוחזרו');
+}
+$('bakSave').onclick=backup;
+$('bakFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restore(f)};
+
+let cur='new',logY=0,logFrom=null; // logFrom: where the log was opened from
 function show(v){
   cur=v;
   $('v-new').style.display=v==='new'?'grid':'none';
@@ -1065,12 +1111,19 @@ function show(v){
   $('back').classList.toggle('newJob',v==='call'&&callBack==='new');
   if(v!=='call')$('callMap').removeAttribute('src');
   if(v==='new'&&mapStale){mapStale=false;$('gframe').src=$('gframe').src} // it was loaded while hidden
-  if(v==='list')renderJobs();if(v!=='list'&&v!=='new')renderSettings();
+  if(v==='list'){renderJobs();backupNote()}if(v!=='list'&&v!=='new')renderSettings();
   window.scrollTo(0,0);
 }
 $('gear').onclick=()=>show(cur==='new'?'menu':'new');
-$('back').onclick=()=>{const toList=cur==='call'&&callBack==='list';show(cur==='call'?callBack:cur==='menu'||cur==='list'?'new':'menu');if(toList)window.scrollTo(0,logY)};
-$('toLog').onclick=()=>show('list');
+$('back').onclick=()=>{const toList=cur==='call'&&callBack==='list';show(cur==='call'?callBack:cur==='menu'||cur==='list'?'new':'menu');if(cur==='new')logFrom=null;if(toList)window.scrollTo(0,logY)};
+/* the title opens the log, and closes it again: back to the same page and the same place on it */
+$('toLog').onclick=()=>{
+  if(cur==='list'){
+    const b=logFrom||{v:'new',y:0};logFrom=null;
+    if(b.v==='call'&&jobs.includes(b.job))openCall(b.job,'new');else show(b.v==='call'?'new':b.v);
+    window.scrollTo(0,b.v==='call'&&!jobs.includes(b.job)?0:b.y);return}
+  if(cur==='call'&&callBack==='list'){$('back').onclick();return} // a call that was opened from the log
+  logFrom={v:cur,y:window.scrollY,job:callJob};show('list')};
 document.querySelectorAll('#logTabs button').forEach(b=>b.onclick=()=>{S.logView=b.dataset.v;saveS();renderJobs()});
 document.querySelectorAll('.mi').forEach(b=>b.onclick=()=>show(b.dataset.go));
 ['dist','from','to'].forEach(id=>$(id).addEventListener('input',render));
