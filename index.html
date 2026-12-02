@@ -34,7 +34,7 @@ header.top{position:relative;background:var(--asphalt);color:var(--asphalt-fg);m
 header.top .in{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .bsd{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font:500 .8rem var(--display);color:#c9c6bd;margin-bottom:4px}
 h1{font-family:var(--display);font-weight:800;font-size:1.6rem;margin:0;text-wrap:balance}
-.sub{color:#c9c6bd;font-size:.85rem;margin:0}
+h1 button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;cursor:pointer;text-align:right}h1 button:hover,h1 button:active{color:var(--accent)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 .gear{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:calc(max(6px,env(safe-area-inset-left,0px)) + 8px);transform:rotate(44deg);background:none;border:0;color:var(--asphalt-fg);cursor:pointer;padding:6px;border-radius:10px;display:grid;place-items:center}
@@ -120,7 +120,15 @@ input.flash{animation:flash 1.2s ease-out}
 .job .p{font-family:var(--display);font-weight:700;background:#ffd400;color:#111;border:1.5px solid #111;border-radius:6px;padding:0 8px;letter-spacing:.06em;font-size:.85rem}
 .job .r{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
 .chip{background:var(--chip);border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:600}
-.sum{display:flex;justify-content:space-between;font:700 1rem var(--display);padding:4px 2px}
+.logBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:12px;background:#1f7385;color:#fff;font:700 1.1rem var(--display);cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tabs button{min-height:42px;-webkit-tap-highlight-color:transparent;border:0;border-radius:9px;background:none;color:var(--fg);font:600 1rem var(--display);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.per{display:grid;gap:8px;margin-bottom:12px}
+.perH{background:var(--asphalt);color:var(--asphalt-fg);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.perH h2{margin:0;font:700 1.05rem var(--display)}
+.perS{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.perS span{display:flex;align-items:baseline;gap:5px}.perS b{font:800 1.2rem var(--display);color:var(--accent)}.perS small{color:#c9c6bd;font-size:.8rem}
 .del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.8rem;padding:2px 4px}
 .del.opn{color:var(--fg);font-weight:700;text-decoration:underline;margin-inline-end:10px}.del{min-height:36px}
 .ex{font-size:.75rem;color:var(--muted)}
@@ -212,7 +220,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 </head>
 <body>
 <header class="top"><div class="bsd">בס״ד</div><div class="in">
-  <div><h1>יומן גרירות</h1><p class="sub">דוגמה</p></div>
+  <div><h1><button type="button" id="toLog" aria-label="יומן גרירות – פתיחת היומן">יומן גרירות</button></h1></div>
   <button class="gear" id="gear" aria-label="הגדרות"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 
@@ -223,7 +231,6 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
   <!-- SETTINGS MENU -->
   <div id="v-menu" hidden>
     <div class="menu">
-      <button class="mi" data-go="list"><span><b>היסטוריה</b><small>כל הגרירות שנשמרו והסכום הכולל</small></span><i>‹</i></button>
       <button class="mi" data-go="set"><span><b>מחירון</b><small>מחיר קבוע, ק״מ כלולים ומחיר לכל ק״מ נוסף</small></span><i>‹</i></button>
       <button class="mi" data-go="voice"><span><b>הקלטה קולית</b><small>כמה שניות שקט עד שעוברים הלאה</small></span><i>‹</i></button>
       <button class="mi" data-go="send"><span><b>שליחת קריאה</b><small>למי שולחים בוואטסאפ ובמייל</small></span><i>‹</i></button>
@@ -233,6 +240,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 
   <!-- NEW JOB -->
   <div id="v-new" style="display:grid;gap:14px">
+    <button type="button" class="logBtn" id="goLog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM4 18a2 2 0 0 1 2-2h13M8 8h7M8 12h5"/></svg>יומן</button>
     <div class="modes">
       <button class="mode full" id="goFull">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
@@ -310,9 +318,11 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
     </section>
   </div>
 
-  <!-- HISTORY -->
+  <!-- LOG -->
   <div id="v-list" hidden>
-    <div class="sum"><span id="cnt"></span><span id="sumAll"></span></div>
+    <div class="tabs" id="logTabs" role="group" aria-label="תצוגה">
+      <button type="button" data-v="day">יומי</button><button type="button" data-v="week">שבועי</button><button type="button" data-v="month">חודשי</button><button type="button" data-v="all">הכל</button>
+    </div>
     <div class="jobs" id="jobs"></div>
   </div>
 
@@ -414,7 +424,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 <div class="toast" id="toast" hidden>נשמר</div>
 
 <script>
-const APP_VERSION='1.0.8';
+const APP_VERSION='1.0.9';
 const $=id=>document.getElementById(id);
 $('ver').textContent='גרסה '+APP_VERSION;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -997,37 +1007,63 @@ function renderSettings(){
   $(S.kmode==='google'?'km2':'km0').checked=true;$('s-gkey').value=S.gkey||'';$('s-wa').value=S.waTo||'';$('s-mail').value=S.mailTo||'';
   $('kmModeSub').textContent=S.kmode==='google'?'גוגל עם מפתח':'אוטומטי חינם';
 }
-function renderJobs(){
-  const el=$('jobs');el.innerHTML='';
-  jobs.slice().reverse().forEach(j=>{
-    const d=document.createElement('div');d.className='job';
-    d.innerHTML=`<div class="h"><span class="p"></span><b></b></div>
-      <div class="h"><span class="m"></span><span class="chip"></span></div>
-      <div class="r"></div>
-      <div class="h"><span class="ex"></span><span><button class="del opn">פתח קריאה</button> <button class="del rm">מחק</button></span></div>`;
-    d.querySelector('.p').textContent=j.plate||'—';
-    d.querySelector('b').textContent=money(j.total);
-    d.querySelector('.m').textContent=`${j.model||''} · ${(j.date||'').split('-').reverse().join('/')}`;
-    d.querySelector('.chip').textContent=j.type;
-    d.querySelector('.r').textContent=`${j.from||'?'} ← ${j.to||'?'} · ${j.dist} ${j.unit==='mi'?'מייל':'ק״מ'}`;
-    d.querySelector('.ex').textContent=j.ex?'דוגמה':'';
-    d.querySelector('.opn').onclick=()=>openCall(j,'list');
-    d.querySelector('.rm').onclick=()=>{jobs=jobs.filter(x=>x.id!==j.id);store.set('tow.jobs',jobs);if(j.shot)shots.del(j.id);renderJobs()};
-    if(j.routeLink){const a=document.createElement('a');a.className='rl';a.href=j.routeLink;a.target='_blank';a.rel='noopener';a.textContent='🔗 המסלול בגוגל מפות';d.querySelector('.r').after(a)}
-    if(j.shot)shots.get(j.id).then(b=>{if(!b)return;const im=document.createElement('img');im.className='shotT';im.alt='תמונת המסלול';im.src=URL.createObjectURL(b);d.querySelector('.r').after(im)});
-    el.appendChild(d);
-  });
-  $('cnt').textContent=`${jobs.length} גרירות`;
-  $('sumAll').textContent='סה״כ '+money(jobs.reduce((a,j)=>a+j.total,0));
+/* ---------- the log (יומן): all the tows by date, newest first, with totals for every day / week / month ---------- */
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const dOf=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3],12):null};
+const dm=d=>d.getDate()+'/'+(d.getMonth()+1);
+function period(j,view){
+  if(view==='all')return{k:'all',t:'כל הגרירות'};
+  const d=dOf(j.date);if(!d)return{k:'none',t:'ללא תאריך'};
+  if(view==='month')return{k:j.date.slice(0,7),t:MON[d.getMonth()]+' '+d.getFullYear()};
+  if(view==='week'){const a=new Date(d);a.setDate(d.getDate()-d.getDay());const b=new Date(a);b.setDate(a.getDate()+6);return{k:iso(a),t:`שבוע ${dm(a)} עד ${dm(b)}/${b.getFullYear()}`}}
+  const today=iso(new Date()),y=new Date();y.setDate(y.getDate()-1);
+  return{k:j.date,t:(j.date===today?'היום, ':j.date===iso(y)?'אתמול, ':'')+(d.getDay()===6?'שבת':'יום '+DAYS[d.getDay()])+`, ${d.getDate()} ב${MON[d.getMonth()]} ${d.getFullYear()}`};
 }
-let cur='new';
+/* the example tows are shown, but not counted */
+function sums(list){
+  const real=list.filter(j=>!j.ex),km=real.reduce((a,j)=>a+(+j.dist||0)*(j.unit==='mi'?1.609344:1),0);
+  return{n:real.length,dist:Math.round((S.unit==='mi'?km/1.609344:km)*10)/10,total:real.reduce((a,j)=>a+(+j.total||0),0)};
+}
+const el=(tag,cls,t)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(t!==undefined)e.textContent=t;return e};
+function renderJobs(){
+  const view=['day','week','month','all'].includes(S.logView)?S.logView:'day',box=$('jobs');box.innerHTML='';
+  document.querySelectorAll('#logTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===view)));
+  if(!jobs.length){box.appendChild(el('p','note','עוד אין גרירות ביומן.'));return}
+  const groups=new Map();
+  jobs.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(+b.id||0)-(+a.id||0)).forEach(j=>{const p=period(j,view);if(!groups.has(p.k))groups.set(p.k,{t:p.t,list:[]});groups.get(p.k).list.push(j)});
+  groups.forEach(g=>{
+    const s=sums(g.list),sec=el('section','per'),h=el('div','perH'),r=el('div','perS');
+    h.appendChild(el('h2','',g.t));
+    [[s.n,s.n===1?'גרירה':'גרירות'],[s.dist.toLocaleString('he-IL'),uName()],[money(s.total),'סכום']].forEach(([v,t])=>{const c=el('span');c.append(el('b','',v),el('small','',t));r.appendChild(c)});
+    h.appendChild(r);sec.appendChild(h);g.list.forEach(j=>sec.appendChild(jobCard(j)));box.appendChild(sec);
+  });
+}
+function jobCard(j){
+  const d=document.createElement('div');d.className='job';
+  d.innerHTML=`<div class="h"><span class="p"></span><b></b></div>
+    <div class="h"><span class="m"></span><span class="chip"></span></div>
+    <div class="r"></div>
+    <div class="h"><span class="ex"></span><span><button class="del opn">פתח קריאה</button> <button class="del rm">מחק</button></span></div>`;
+  d.querySelector('.p').textContent=j.plate||'—';
+  d.querySelector('b').textContent=money(+j.total||0);
+  d.querySelector('.m').textContent=`${j.model||''} · ${(j.date||'').split('-').reverse().join('/')}`;
+  d.querySelector('.chip').textContent=j.type;
+  d.querySelector('.r').textContent=`${j.from||'?'} ← ${j.to||'?'} · ${j.dist} ${j.unit==='mi'?'מייל':'ק״מ'}`;
+  d.querySelector('.ex').textContent=j.ex?'דוגמה, לא נספר בסכום':'';
+  d.querySelector('.opn').onclick=()=>{logY=window.scrollY;openCall(j,'list')};
+  d.querySelector('.rm').onclick=()=>{if(!confirm('למחוק את הגרירה מהיומן? אי אפשר להחזיר אותה.'))return;jobs=jobs.filter(x=>x.id!==j.id);store.set('tow.jobs',jobs);if(j.shot)shots.del(j.id);renderJobs()};
+  if(j.routeLink){const a=document.createElement('a');a.className='rl';a.href=j.routeLink;a.target='_blank';a.rel='noopener';a.textContent='🔗 המסלול בגוגל מפות';d.querySelector('.r').after(a)}
+  if(j.shot)shots.get(j.id).then(b=>{if(!b)return;const im=document.createElement('img');im.className='shotT';im.alt='תמונת המסלול';im.src=URL.createObjectURL(b);d.querySelector('.r').after(im)});
+  return d;
+}
+let cur='new',logY=0;
 function show(v){
   cur=v;
   $('v-new').style.display=v==='new'?'grid':'none';
   ['menu','list','set','voice','km','send','call'].forEach(x=>$('v-'+x).hidden=v!==x);
   $('bar').hidden=v==='new';
-  $('barTitle').textContent={menu:'הגדרות',list:'היסטוריה',set:'מחירון',voice:'הקלטה קולית',km:'מצב חישוב ק״מ',send:'שליחת קריאה',call:'פרטי הקריאה'}[v]||'';
-  $('backTxt').textContent=v==='menu'||(v==='call'&&callBack==='new')?'לגרירה חדשה':v==='call'?'היסטוריה':'הגדרות';
+  $('barTitle').textContent={menu:'הגדרות',list:'יומן גרירות',set:'מחירון',voice:'הקלטה קולית',km:'מצב חישוב ק״מ',send:'שליחת קריאה',call:'פרטי הקריאה'}[v]||'';
+  $('backTxt').textContent=v==='menu'||v==='list'||(v==='call'&&callBack==='new')?'לגרירה חדשה':v==='call'?'יומן':'הגדרות';
   $('back').classList.toggle('newJob',v==='call'&&callBack==='new');
   if(v!=='call')$('callMap').removeAttribute('src');
   if(v==='new'&&mapStale){mapStale=false;$('gframe').src=$('gframe').src} // it was loaded while hidden
@@ -1035,7 +1071,9 @@ function show(v){
   window.scrollTo(0,0);
 }
 $('gear').onclick=()=>show(cur==='new'?'menu':'new');
-$('back').onclick=()=>show(cur==='call'?callBack:cur==='menu'?'new':'menu');
+$('back').onclick=()=>{const toList=cur==='call'&&callBack==='list';show(cur==='call'?callBack:cur==='menu'||cur==='list'?'new':'menu');if(toList)window.scrollTo(0,logY)};
+$('toLog').onclick=$('goLog').onclick=()=>show('list');
+document.querySelectorAll('#logTabs button').forEach(b=>b.onclick=()=>{S.logView=b.dataset.v;saveS();renderJobs()});
 document.querySelectorAll('.mi').forEach(b=>b.onclick=()=>show(b.dataset.go));
 ['dist','from','to'].forEach(id=>$(id).addEventListener('input',render));
 ['s-unit','s-base','s-incl','s-extra'].forEach(id=>$(id).addEventListener('input',()=>{
