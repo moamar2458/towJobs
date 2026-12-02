@@ -232,6 +232,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
       <div class="big"><span>סה״כ לגרירה</span><b id="v-total"></b></div>
     </div>
     <button class="btn primary" id="save">שמור גרירה</button>
+    <button type="button" class="btn" id="clearPage">נקה דף</button>
     <p class="ver" id="ver"></p>
   </div>
 
@@ -317,7 +318,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 <div class="toast" id="toast" hidden>נשמר</div>
 
 <script>
-const APP_VERSION='1.0.3';
+const APP_VERSION='1.0.4';
 const $=id=>document.getElementById(id);
 $('ver').textContent='גרסה '+APP_VERSION;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -821,6 +822,17 @@ $('s-gkey').addEventListener('input',()=>{S.gkey=$('s-gkey').value.trim();saveS(
 $('dist').addEventListener('input',()=>{msg('הק״מ הוקלדו ביד.');cancelKm();noRoad()}); // typed by hand: the automatic answer does not overwrite it
 $('s-sil').addEventListener('input',()=>{S.silence=+$('s-sil').value;$('silVal').textContent=S.silence;saveS()});
 $('f').addEventListener('submit',e=>e.preventDefault());
+function emptyForm(){
+  clearTimeout(carTm);
+  ['plate','model','from','to','dist'].forEach(id=>$(id).value='');lastPair='';
+  showMap();showRoads();cancelKm();carJob++;carBusy=false;carFor='';modelAuto=true;carMsg('');
+  msg('מלא שתי כתובות והק״מ יתמלאו לבד.');render();
+}
+$('clearPage').onclick=()=>{
+  if(['plate','model','from','to','dist'].some(id=>$(id).value.trim())&&!confirm('לנקות את כל הדף? מה שלא נשמר יימחק.'))return;
+  emptyForm();$('date').value=iso(new Date());$('ty1').checked=true;
+  window.scrollTo(0,0);toast('הדף נוקה');
+};
 $('save').onclick=()=>{
   autoRoute();if(kmBusy){toast('רגע, מחשב ק״מ...');return}
   if(carFor!==$('plate').value.replace(/\D/g,''))lookupCar();if(carBusy){toast('רגע, מחפש את הרכב...');return}
@@ -831,9 +843,7 @@ $('save').onclick=()=>{
     dist:+$('dist').value||0,unit:S.unit,total:c.total,routeLink:f&&t?routeLink(f,t):''};
   jobs.push(job);
   store.set('tow.jobs',jobs);
-  ['plate','model','from','to','dist'].forEach(id=>$(id).value='');lastPair='';
-  showMap();showRoads();cancelKm();carJob++;carFor='';modelAuto=true;carMsg('');
-  msg('מלא שתי כתובות והק״מ יתמלאו לבד.');render();
+  emptyForm();
   toast('נשמר');
 };
 // example filled form
