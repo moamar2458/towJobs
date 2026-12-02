@@ -83,7 +83,9 @@ input.flash{animation:flash 1.2s ease-out}
 .note.bad{color:var(--bad)}
 .note.ok{color:var(--good)}
 .gframe{display:block;width:100%;height:280px;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--bg)}
-#map{height:230px;border-radius:12px;border:1px solid var(--line);overflow:hidden;direction:ltr;background:var(--bg)}
+.shot{margin:10px 0}.shot img{display:block;width:100%;border:1px solid var(--line);border-radius:12px}.shot a{display:block;margin-top:6px;color:var(--fg);font-weight:500;word-break:break-all;direction:ltr;text-align:right}
+.ocr{font-weight:700}
+.job .shotT{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-top:6px}.job .rl{display:inline-block;margin-top:4px;color:var(--fg);font-size:.9rem}
 
 .total{background:var(--asphalt);color:var(--asphalt-fg);border-radius:14px;padding:16px;display:grid;gap:8px;font-variant-numeric:tabular-nums}
 .total .line{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;color:#d4d1c8}
@@ -142,7 +144,7 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 </head>
 <body>
 <header class="top"><div class="bsd">בס״ד</div><div class="in">
-  <div><h1>יומן גרירות</h1><p class="sub">דוגמה · גרסה 0.9.1</p></div>
+  <div><h1>יומן גרירות</h1><p class="sub">דוגמה · גרסה 0.9.2</p></div>
   <button class="gear" id="gear" aria-label="הגדרות"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 
@@ -193,11 +195,12 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
       <label>מאיפה לוקחים<input id="from" placeholder="כתובת איסוף"></label>
       <label>לאן מביאים<input id="to" placeholder="כתובת יעד"></label>
       <div class="maps">
-        <button type="button" class="btn acc" id="calcRoute">חשב מסלול וק״מ</button>
-        <a class="btn" id="gmap" href="https://www.google.com/maps" target="_blank" rel="noopener">פתח בגוגל מפות ↗</a>
+        <button type="button" class="btn acc" id="calcRoute">הצג מסלול</button>
+        <a class="btn" id="gmap" href="https://www.google.com/maps" target="_blank" rel="noopener">פתח בגוגל מפות</a>
+        <label class="btn" id="shotBtn">טען תמונה מהגלריה<input type="file" id="shotFile" accept="image/*" hidden></label>
       </div>
-      <p class="note" id="routeMsg">הקלד שתי כתובות ולחץ ״חשב מסלול״. הק״מ והמפה יתמלאו לבד.</p>
-      <div id="map" hidden></div>
+      <p class="note" id="routeMsg">הקלד שתי כתובות ולחץ ״הצג מסלול״. את הק״מ מקלידים, או טוענים צילום מסך של המסלול מגוגל מפות והק״מ נקראים ממנו.</p>
+      <div class="shot" id="shot" hidden><img id="shotImg" alt="תמונת המסלול"><a id="shotLink" target="_blank" rel="noopener"></a></div>
       <iframe id="gframe" class="gframe" title="מסלול בגוגל מפות" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
       <label><span id="distLabel">סה״כ ק״מ</span><input type="number" id="dist" min="0" step="0.1" inputmode="decimal"></label>
     </section>
@@ -484,56 +487,59 @@ $('halfPrev').onclick=()=>{stopListen(true);if(hs>0){hs--;halfStep()}};
 $('halfClose').onclick=()=>{stopListen(true);$('halfMic').classList.remove('on');$('ovHalf').hidden=true};
 $('halfType').onclick=()=>{const k=STEPS[hs].k;$('ovHalf').hidden=true;stopListen(true);const el=k==='type'?$('ty1'):$(k);el.focus();el.scrollIntoView({block:'center'})};
 
-/* ---------- route + map (OpenStreetMap, free, no account) ---------- */
-let L_ready=null,map=null,layer=null;
-function loadLeaflet(){
-  if(L_ready)return L_ready;
-  L_ready=new Promise((res,rej)=>{
-    const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);
-    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=()=>res(window.L);s.onerror=rej;document.head.appendChild(s);
-  });
-  return L_ready;
-}
-async function geocode(q){
-  const u='https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=il&accept-language=he&q='+encodeURIComponent(q);
-  const r=await fetch(u);const j=await r.json();
-  if(!j.length)throw new Error('לא מצאתי את הכתובת: '+q);
-  return [+j[0].lat,+j[0].lon];
-}
+/* ---------- route: Google's own map in the page (no key), or a screenshot from the gallery ---------- */
 function msg(t,cls){const e=$('routeMsg');e.textContent=t;e.className='note'+(cls?' '+cls:'')}
-function showGoogleRoute(f,t){ // Google's own route map, embedded (free, no account)
-  const g=$('gframe');
-  g.src='https://maps.google.com/maps?saddr='+encodeURIComponent(f)+'&daddr='+encodeURIComponent(t)+'&dirflg=d&hl=iw&output=embed';
-  g.hidden=false;
-}
-async function routeNow(){
+const routeLink=(f,t)=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(f)+'&destination='+encodeURIComponent(t);
+function routeNow(){
   const f=$('from').value.trim(),t=$('to').value.trim();
   if(!f||!t){msg('צריך שתי כתובות: מאיפה ולאן.','bad');return}
-  showGoogleRoute(f,t);
-  msg('מחפש מסלול…');$('calcRoute').disabled=true;
+  const g=$('gframe');
+  g.src='https://maps.google.com/maps?saddr='+encodeURIComponent(f)+'&daddr='+encodeURIComponent(t)+'&output=embed';
+  g.hidden=false;$('shot').hidden=true;shot=null;
+  msg('המסלול מוצג במפה. את הק״מ מקלידים, או טוענים צילום מסך של המסלול.');
+}
+/* the picture from the gallery replaces the map; the kilometres are read from it on the phone (Tesseract) */
+let shot=null; // {blob, url, link}
+function showShot(blob){
+  const f=$('from').value.trim(),t=$('to').value.trim();
+  if(shot&&shot.url)URL.revokeObjectURL(shot.url);
+  shot={blob,url:URL.createObjectURL(blob),link:f&&t?routeLink(f,t):''};
+  $('shotImg').src=shot.url;
+  const a=$('shotLink');a.hidden=!shot.link;a.href=shot.link||'#';a.textContent=shot.link?'🔗 המסלול בגוגל מפות':'';
+  $('shot').hidden=false;$('gframe').hidden=true;$('gframe').removeAttribute('src');
+}
+let tessP=null;
+function loadTess(){
+  if(!tessP)tessP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=()=>res(window.Tesseract);s.onerror=()=>{tessP=null;rej(new Error('load'))};document.head.appendChild(s)});
+  return tessP;
+}
+/* the first number followed by ק״מ / ק"מ / km */
+function kmFrom(text){
+  const t=text.replace(/[״”“'׳]/g,'"').replace(/(\d),(\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2');
+  const m=t.match(/(\d+(?:\.\d+)?)\s*(?:ק\s*"\s*מ|קמ|km\b|KM\b|Km\b)/);
+  return m?parseFloat(m[1]):null;
+}
+async function readKm(blob){
+  msg('קורא את הק״מ מהתמונה… (בפעם הראשונה זה לוקח קצת זמן)');
   try{
-    const [a,b]=await Promise.all([geocode(f),geocode(t)]);
-    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`);
-    const j=await r.json();
-    if(!j.routes||!j.routes.length)throw new Error('לא נמצא מסלול נסיעה בין הכתובות.');
-    const km=j.routes[0].distance/1000;
+    const T=await loadTess();
+    const r=await T.recognize(blob,'heb+eng');
+    const km=kmFrom(r.data.text||'');
+    if(km===null){msg('לא מצאתי ק״מ בתמונה. הקלד את הק״מ בשדה.','bad');$('dist').focus();return}
     const d=S.unit==='km'?km:km/1.609344;
     $('dist').value=Math.round(d*10)/10;flash('dist');render();
-    msg(`נמצא מסלול: ${Math.round(d*10)/10} ${uName()}, כ-${Math.round(j.routes[0].duration/60)} דקות נסיעה.`,'ok');
-  }catch(e){
-    msg((e&&e.message&&/[א-ת]/.test(e.message)?e.message:'לא הצלחתי להתחבר לשירות המפות. בתצוגה בצ׳אט זה חסום; באתר שלך זה יעבוד.')+' אפשר להקליד ק״מ ידנית.','bad');
-  }finally{$('calcRoute').disabled=false}
+    msg(`נקרא מהתמונה: ${km} ק״מ${S.unit==='mi'?` (${Math.round(d*10)/10} מייל)`:''}. אפשר לתקן בשדה.`,'ok');
+  }catch(e){msg('לא הצלחתי לקרוא את התמונה. הקלד את הק״מ בשדה.','bad')}
 }
-async function drawMap(a,b,line){
-  const L=await loadLeaflet();
-  $('map').hidden=false;
-  if(!map){map=L.map('map',{zoomControl:true,attributionControl:true});
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)}
-  if(layer)layer.remove();
-  const dot=c=>L.circleMarker(c,{radius:8,color:'#1d1f22',weight:3,fillColor:c===a?'#1f7a4d':'#f2b705',fillOpacity:1});
-  layer=L.layerGroup([L.polyline(line,{color:'#1d1f22',weight:7,opacity:.35}),L.polyline(line,{color:'#f2b705',weight:4}),dot(a),dot(b)]).addTo(map);
-  setTimeout(()=>{map.invalidateSize();map.fitBounds(L.latLngBounds(line),{padding:[24,24]})},50);
-}
+$('shotFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;showShot(f);readKm(f)};
+/* pictures are kept in the phone's database (they are too big for the normal storage), by the tow job's id */
+const shots={
+  db:null,
+  open(){return this.db||(this.db=new Promise((res,rej)=>{const q=indexedDB.open('towJobs',1);q.onupgradeneeded=()=>q.result.createObjectStore('shots');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))},
+  async put(id,blob){const d=await this.open();return new Promise((res,rej)=>{const tx=d.transaction('shots','readwrite');tx.objectStore('shots').put(blob,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})},
+  async get(id){const d=await this.open();return new Promise(res=>{const q=d.transaction('shots').objectStore('shots').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})},
+  async del(id){const d=await this.open();return new Promise(res=>{const tx=d.transaction('shots','readwrite');tx.objectStore('shots').delete(id);tx.oncomplete=res;tx.onerror=res})}
+};
 $('calcRoute').onclick=routeNow;
 
 /* ---------- settings + history ---------- */
@@ -556,7 +562,9 @@ function renderJobs(){
     d.querySelector('.chip').textContent=j.type;
     d.querySelector('.r').textContent=`${j.from||'?'} ← ${j.to||'?'} · ${j.dist} ${j.unit==='mi'?'מייל':'ק״מ'}`;
     d.querySelector('.ex').textContent=j.ex?'דוגמה':'';
-    d.querySelector('.del').onclick=()=>{jobs=jobs.filter(x=>x.id!==j.id);store.set('tow.jobs',jobs);renderJobs()};
+    d.querySelector('.del').onclick=()=>{jobs=jobs.filter(x=>x.id!==j.id);store.set('tow.jobs',jobs);if(j.shot)shots.del(j.id);renderJobs()};
+    if(j.routeLink){const a=document.createElement('a');a.className='rl';a.href=j.routeLink;a.target='_blank';a.rel='noopener';a.textContent='🔗 המסלול בגוגל מפות';d.querySelector('.r').after(a)}
+    if(j.shot)shots.get(j.id).then(b=>{if(!b)return;const im=document.createElement('img');im.className='shotT';im.alt='תמונת המסלול';im.src=URL.createObjectURL(b);d.querySelector('.r').after(im)});
     el.appendChild(d);
   });
   $('cnt').textContent=`${jobs.length} גרירות`;
@@ -585,11 +593,16 @@ $('s-sil').addEventListener('input',()=>{S.silence=+$('s-sil').value;$('silVal')
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('save').onclick=()=>{
   const c=calc($('dist').value);
-  jobs.push({id:Date.now(),date:$('date').value,plate:$('plate').value.trim(),model:$('model').value.trim(),
-    type:document.querySelector('input[name=type]:checked').value,from:$('from').value.trim(),to:$('to').value.trim(),
-    dist:+$('dist').value||0,unit:S.unit,total:c.total});
+  const id=Date.now(),f=$('from').value.trim(),t=$('to').value.trim();
+  const job={id,date:$('date').value,plate:$('plate').value.trim(),model:$('model').value.trim(),
+    type:document.querySelector('input[name=type]:checked').value,from:f,to:t,
+    dist:+$('dist').value||0,unit:S.unit,total:c.total,routeLink:f&&t?routeLink(f,t):''};
+  if(shot){job.shot=true;shots.put(id,shot.blob).catch(()=>toast('התמונה לא נשמרה'))}
+  jobs.push(job);
   store.set('tow.jobs',jobs);
-  ['plate','model','from','to','dist'].forEach(id=>$(id).value='');$('map').hidden=true;msg('הקלד שתי כתובות ולחץ ״חשב מסלול״. הק״מ והמפה יתמלאו לבד.');render();
+  ['plate','model','from','to','dist'].forEach(id=>$(id).value='');
+  $('gframe').hidden=true;$('gframe').removeAttribute('src');$('shot').hidden=true;shot=null;
+  msg('הקלד שתי כתובות ולחץ ״הצג מסלול״.');render();
   toast('נשמר');
 };
 // example filled form
