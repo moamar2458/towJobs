@@ -153,6 +153,20 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 .ov .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .ov .acts .btn{background:#3a3e45;color:var(--asphalt-fg);border-color:#555a62}
 .ov .acts .btn.acc{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ov .stage{flex:1;position:relative;display:flex;min-height:0;margin-left:calc(-1*max(20px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(20px,env(safe-area-inset-right,0px)))}
+#ovHalf{overflow:hidden}
+.pg{flex:1;min-width:0;display:flex;position:relative;background:var(--asphalt);padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.pg.ghost{position:absolute;inset:0;pointer-events:none}
+.pg.towed{pointer-events:none;z-index:1;will-change:transform}
+.pg.towed::before{content:"";position:absolute;top:0;bottom:0;left:0;width:10px;background:repeating-linear-gradient(-45deg,var(--accent) 0 12px,#1d1f22 12px 24px)}
+.truck{position:fixed;left:0;top:50%;margin-top:-100px;z-index:55;pointer-events:none;will-change:transform;direction:ltr}
+.truck svg{display:block;width:100%;height:auto;overflow:visible;fill:none}
+.tWheel{transform-box:fill-box;transform-origin:center;animation:roll .45s linear infinite}
+.tBody{animation:bump .22s ease-in-out infinite alternate}
+.tLamp{animation:lamp .18s steps(2,jump-none) infinite alternate}
+@keyframes roll{to{transform:rotate(-360deg)}}
+@keyframes bump{to{transform:translateY(-2.5px)}}
+@keyframes lamp{from{fill:#ff5a36}to{fill:#ffe08a}}
 .dots{display:flex;gap:6px;justify-content:center}
 .dots i{width:9px;height:9px;border-radius:50%;background:#555a62}
 .dots i.done{background:var(--accent)}
@@ -302,12 +316,11 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
 <!-- HALF AUTO OVERLAY -->
 <div class="ov" id="ovHalf" hidden>
   <div class="top2"><span class="step" id="halfStep">1 / 6</span><button class="x" id="halfClose">סגור</button></div>
-  <div class="mid">
+  <div class="stage"><div class="pg" id="halfPage"><div class="mid">
     <div class="dots" id="halfDots"></div>
     <p class="q" id="halfQ">מה התאריך?</p>
     <p class="hint" id="halfHint"></p>
     <button class="mic" id="halfMic" aria-label="הקלטה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    <div class="timer"><i id="halfBar"></i></div>
     <div class="heard dim" id="halfHeard">…</div>
     <p class="msg" id="halfMsg" hidden></p>
     <div class="acts">
@@ -315,13 +328,35 @@ input[type=range]{padding:0;accent-color:var(--accent);height:32px;background:no
       <button class="btn" id="halfType" hidden>הקלד במקום</button>
       <button class="btn" id="halfSkip">דלג ←</button>
     </div>
-  </div>
+  </div></div></div>
 </div>
+
+<!-- the tow truck that pulls in the next page (half automatic) -->
+<div class="truck" id="truck" aria-hidden="true" hidden><svg viewBox="0 0 340 180">
+  <ellipse cx="160" cy="168" rx="150" ry="7" fill="#000" opacity=".35"/>
+  <g class="tBody">
+    <path d="M232 94 258 48" stroke="#8c9098" stroke-width="8" stroke-linecap="round"/>
+    <path d="M166 92 286 30" stroke="#d99e00" stroke-width="15" stroke-linecap="round"/><path d="M166 92 286 30" stroke="#f2b705" stroke-width="9" stroke-linecap="round"/>
+    <rect x="34" y="122" width="254" height="16" rx="4" fill="#555a62"/>
+    <path d="M26 134V96q0-6 4-11L56 47q6-8 16-8h54q6 0 6 6v89z" fill="#f2b705"/>
+    <path d="M47 85 66 57q3-4 8-4h11v32z" fill="#d6ecf7"/><rect x="92" y="53" width="30" height="32" rx="4" fill="#d6ecf7"/>
+    <path d="M88 92v40M98 98h12" stroke="#b98900" stroke-width="3" stroke-linecap="round"/>
+    <rect x="24" y="101" width="12" height="14" rx="4" fill="#fff7d1"/><rect x="16" y="122" width="24" height="14" rx="4" fill="#d4d1c8"/>
+    <rect class="tLamp" x="80" y="27" width="24" height="13" rx="5" fill="#ff5a36"/>
+    <path d="M138 90h144q6 0 6 6v36H138z" fill="#f6f4ee"/>
+    <path d="M138 120h150v12H138z" fill="#1d1f22"/><path d="M144 132l12-12h14l-12 12zM172 132l12-12h14l-12 12zM200 132l12-12h14l-12 12zM228 132l12-12h14l-12 12zM256 132l12-12h14l-12 12z" fill="#f2b705"/>
+    <text x="212" y="113" text-anchor="middle" font-family="Rubik,Heebo,sans-serif" font-weight="800" font-size="21" fill="#1d1f22">גרירות</text>
+    <circle cx="287" cy="31" r="8" fill="#d4d1c8"/>
+  </g>
+  <path class="tRope" d="M288 38 334 100" stroke="#f6f4ee" stroke-width="4" stroke-linecap="round"/><circle class="tRope" cx="333" cy="103" r="6" fill="none" stroke="#f6f4ee" stroke-width="4"/>
+  <g class="tWheel"><circle cx="84" cy="139" r="27" fill="#111" stroke="#8c9098" stroke-width="3"/><circle cx="84" cy="139" r="13" fill="#d4d1c8"/><path d="M84 128v22M73 139h22" stroke="#555a62" stroke-width="4"/></g>
+  <g class="tWheel"><circle cx="236" cy="139" r="27" fill="#111" stroke="#8c9098" stroke-width="3"/><circle cx="236" cy="139" r="13" fill="#d4d1c8"/><path d="M236 128v22M225 139h22" stroke="#555a62" stroke-width="4"/></g>
+</svg></div>
 
 <div class="toast" id="toast" hidden>נשמר</div>
 
 <script>
-const APP_VERSION='1.0.5';
+const APP_VERSION='1.0.6';
 const $=id=>document.getElementById(id);
 $('ver').textContent='גרסה '+APP_VERSION;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -494,16 +529,60 @@ const STEPS=[
   {k:'from',q:'מאיפה לוקחים?',hint:'עיר, רחוב ומספר'},
   {k:'to',q:'לאן מביאים?',hint:'עיר, רחוב ומספר'}];
 let hs=0;
-function openHalf(){hs=0;$('ovHalf').hidden=false;halfStep()}
-function halfStep(){
+/* the tow truck: it drives from right to left with the next page hooked behind it, lets go, and drives off */
+let halfTm=null,towEnd=null;
+const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function halfStop(){clearTimeout(halfTm);if(towEnd)towEnd(false)}
+/* els: what slides in; cover: the old screen on top of it, opened up behind the truck (only for the form at the end) */
+function towIn(els,cover,then){
+  const W=window.innerWidth,truck=$('truck'),slow=calm(),list=[];
+  if(!els[0].animate){then();return}
+  let over=false,guard=null;
+  towEnd=ok=>{if(over)return;over=true;towEnd=null;clearTimeout(guard);list.forEach(a=>a.cancel());truck.hidden=true;$('halfPage').classList.remove('towed');document.querySelectorAll('.ghost').forEach(e=>e.remove());if(ok)then()};
+  const X=x=>'translate3d('+x+'px,0,0)',clip=x=>'inset(0 '+(W-x)+'px 0 0)';
+  const T=slow?0:Math.min(W*.86,380),ms=slow?300:1100,from=W+T,off=.2*W;
+  const pull='cubic-bezier(.3,.1,.7,.9)',glide='cubic-bezier(.15,.65,.35,1)';
+  // the page: hooked to the truck up to 70% of the time, then it rolls on alone and stops
+  const way=f=>slow?[{...f(W),easing:'ease-out'},f(0)]:[{...f(from),offset:0,easing:pull},{...f(off),offset:.7,easing:glide},{...f(0),offset:1}];
+  const run=(e,k)=>{const a=e.animate(k,{duration:ms,fill:'both'});list.push(a);return a};
+  const main=els.map(e=>run(e,way(x=>({transform:X(x)}))))[0];
+  if(cover)run(cover,way(x=>({clipPath:clip(x),webkitClipPath:clip(x)})));
+  if(!slow){
+    truck.style.width=T+'px';truck.hidden=false;
+    run(truck,[{transform:X(from-T),offset:0,easing:pull},{transform:X(off-T),offset:.7,easing:'linear'},{transform:X(-T-30),offset:.88},{transform:X(-T-30),offset:1}]);
+    truck.querySelectorAll('.tRope').forEach(r=>run(r,[{opacity:1,offset:0},{opacity:1,offset:.7},{opacity:0,offset:.72},{opacity:0,offset:1}]));
+  }
+  main.onfinish=()=>towEnd&&towEnd(true);
+  guard=setTimeout(()=>towEnd&&towEnd(true),ms+500); // if the phone paused the animation
+}
+/* after an answer: n pages forward (2 when the car's model was found by its number) */
+function halfTow(n){
+  halfStop();stopListen(true);
+  const page=$('halfPage');
+  if(hs+n<STEPS.length){
+    const g=page.cloneNode(true);g.classList.add('ghost');g.removeAttribute('id');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.setAttribute('aria-hidden','true');
+    page.before(g);hs+=n;halfShow();page.classList.add('towed');
+    towIn([page],null,halfListen);
+  }else{
+    window.scrollTo(0,0);
+    towIn([document.querySelector('header.top'),document.querySelector('.wrap')],$('ovHalf'),halfDone);
+  }
+}
+function halfDone(){$('ovHalf').hidden=true;toast('הטופס מולא');autoRoute()}
+function openHalf(){halfStop();hs=0;$('ovHalf').hidden=false;halfStep()}
+function halfStep(){halfStop();halfShow();halfListen()}
+function halfShow(){
   const s=STEPS[hs];
   $('halfStep').textContent=`${hs+1} / ${STEPS.length}`;
   $('halfQ').textContent=s.q;$('halfHint').textContent=s.hint;
   $('halfDots').innerHTML=STEPS.map((x,i)=>`<i class="${i<hs?'done':i===hs?'now':''}"></i>`).join('');
   $('halfHeard').textContent='…';$('halfHeard').classList.add('dim');$('halfMsg').hidden=true;$('halfType').hidden=true;
   $('halfPrev').disabled=hs===0;
+  $('halfMic').classList.remove('on');
+}
+function halfListen(){
   $('halfMic').classList.add('on');
-  listen({bar:$('halfBar'),
+  listen({
     onText:t=>{$('halfHeard').textContent=t;$('halfHeard').classList.remove('dim')},
     onDone:t=>{$('halfMic').classList.remove('on');if(!t){halfErr('לא שמעתי. לחץ על המיקרופון ונסה שוב.');return}halfAnswer(t)},
     onError:m=>{$('halfMic').classList.remove('on');halfErr(m)}});
@@ -521,18 +600,18 @@ function halfAnswer(t){
   const shown=r.date?r.date.split('-').reverse().join('/'):Object.values(r)[0];
   $('halfHeard').textContent='✓ '+shown;
   if(k==='plate'){ // the car was found: its model is not asked
-    car.then(found=>{if(hs!==step||$('ovHalf').hidden||rec)return;if(!found){halfNext();return}
-      $('halfHeard').textContent='✓ '+$('model').value;setTimeout(()=>{if(hs===step&&!$('ovHalf').hidden&&!rec){hs++;halfNext()}},1200)});
+    car.then(found=>{if(hs!==step||$('ovHalf').hidden||rec)return;if(!found){halfTow(1);return}
+      $('halfHeard').textContent='✓ '+$('model').value;halfTm=setTimeout(()=>halfTow(2),900)});
     return}
-  setTimeout(halfNext,700);
+  halfTm=setTimeout(()=>halfTow(1),400);
 }
-function halfNext(){stopListen(true);if(hs<STEPS.length-1){hs++;halfStep()}else{$('ovHalf').hidden=true;toast('הטופס מולא');autoRoute()}}
+function halfNext(){halfStop();stopListen(true);if(hs<STEPS.length-1){hs++;halfStep()}else halfDone()}
 $('goHalf').onclick=openHalf;
 $('halfMic').onclick=()=>{if(rec){rec.stop()}else halfStep()};
 $('halfSkip').onclick=halfNext;
-$('halfPrev').onclick=()=>{stopListen(true);if(hs>0){hs--;halfStep()}};
-$('halfClose').onclick=()=>{stopListen(true);$('halfMic').classList.remove('on');$('ovHalf').hidden=true};
-$('halfType').onclick=()=>{const k=STEPS[hs].k;$('ovHalf').hidden=true;stopListen(true);const el=k==='type'?$('ty1'):$(k);el.focus();el.scrollIntoView({block:'center'})};
+$('halfPrev').onclick=()=>{halfStop();stopListen(true);if(hs>0){hs--;halfStep()}};
+$('halfClose').onclick=()=>{halfStop();stopListen(true);$('halfMic').classList.remove('on');$('ovHalf').hidden=true};
+$('halfType').onclick=()=>{halfStop();const k=STEPS[hs].k;$('ovHalf').hidden=true;stopListen(true);const el=k==='type'?$('ty1'):$(k);el.focus();el.scrollIntoView({block:'center'})};
 
 /* ---------- route: Google's own map, always open (no key) ---------- */
 function msg(t,cls){const e=$('routeMsg');e.textContent=t;e.className='note'+(cls?' '+cls:'')}
